@@ -2,6 +2,7 @@ package com.cauri.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cauri.core.capture.signal.AccountNumberChoice
 import com.cauri.core.capture.signal.SignalProcessor
 import com.cauri.core.data.model.NewAccount
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,13 +24,23 @@ internal class AccountProposalViewModel @Inject constructor(private val processo
         .map { it.firstOrNull() }
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(STOP_DELAY), initialValue = null)
 
+    /** The first account whose number the user must choose; `null` when there is none. */
+    val numberChoice: StateFlow<AccountNumberChoice?> = processor.numberChoices
+        .map { it.firstOrNull() }
+        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(STOP_DELAY), initialValue = null)
+
     init {
         viewModelScope.launch { processor.process() }
     }
 
-    /** Follows the account of [provider] when [follow], or stops offering it. */
-    fun onChoice(provider: String, follow: Boolean) {
-        viewModelScope.launch { if (follow) processor.follow(provider) else processor.ignore(provider) }
+    /** Keeps [number] as the one of the account [accountId]: what other numbers' messages wrote on it is read again. */
+    fun onNumber(accountId: Long, number: String) {
+        viewModelScope.launch { processor.chooseNumber(accountId = accountId, number = number) }
+    }
+
+    /** Follows [account] when [follow], or stops offering it. */
+    fun onChoice(account: NewAccount, follow: Boolean) {
+        viewModelScope.launch { if (follow) processor.follow(account) else processor.ignore(account) }
     }
 
     private companion object {

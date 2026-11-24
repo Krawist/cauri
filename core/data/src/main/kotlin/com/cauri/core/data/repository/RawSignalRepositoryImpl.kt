@@ -40,6 +40,8 @@ internal class RawSignalRepositoryImpl @Inject constructor(
 
     override suspend fun unparsed(): List<RawSignal> = rawSignalDao.getUnparsed().map { it.toModel() }
 
+    override suspend fun all(): List<RawSignal> = rawSignalDao.getAll().map { it.toModel() }
+
     override suspend fun unreadByModel(since: Instant, limit: Int): List<RawSignal> =
         rawSignalDao.getUnreadByModel(since = since, limit = limit).map { it.toModel() }
 

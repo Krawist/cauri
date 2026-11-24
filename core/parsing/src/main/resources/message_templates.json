@@ -1,5 +1,5 @@
 {
-  "version": "2026.11.07",
+  "version": "2026.11.08",
   "templates": [
     {
       "id": "orange-money.transfer-sent",
@@ -252,7 +252,7 @@
     },
     {
       "id": "uba.card-payment",
-      "version": 2,
+      "version": 3,
       "provider": "UBA",
       "senders": [
         "UBA"
@@ -260,13 +260,13 @@
       "kind": "PAYMENT",
       "direction": "DEBIT",
       "currency": "XAF",
-      "pattern": "^DEBIT Montant ?: ?XAF(?<amount>[\\d.,]+) Compte ?: ?\\S+ Desc ?: ?(?:\\S+ )?\\S*PUR @? ?(?<counterparty>.+?)(?: >\\S*)? Date ?: ?(?<date>\\S+ \\S+) Solde ?: ?XAF(?<balance>[\\d.,]+)",
+      "pattern": "^DEBIT Montant ?: ?XAF(?<amount>[\\d.,]+) Compte ?: ?(?<account>\\S+) Desc ?: ?(?:\\S+ )?\\S*PUR @? ?(?<counterparty>.+?)(?: >\\S*)? Date ?: ?(?<date>\\S+ \\S+) Solde ?: ?XAF(?<balance>[\\d.,]+)",
       "decimalSeparator": ".",
       "dateFormat": "dd-MM-yyyy HH:mm:ss"
     },
     {
       "id": "uba.transfer-to-orange-money",
-      "version": 2,
+      "version": 3,
       "provider": "UBA",
       "senders": [
         "UBA"
@@ -274,14 +274,14 @@
       "kind": "TRANSFER",
       "direction": "DEBIT",
       "currency": "XAF",
-      "pattern": "^DEBIT Montant ?: ?XAF(?<amount>[\\d.,]+) Compte ?: ?\\S+ Desc ?: ?B2W/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date ?: ?(?<date>\\S+ \\S+) Solde ?: ?XAF(?<balance>[\\d.,]+)",
+      "pattern": "^DEBIT Montant ?: ?XAF(?<amount>[\\d.,]+) Compte ?: ?(?<account>\\S+) Desc ?: ?B2W/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date ?: ?(?<date>\\S+ \\S+) Solde ?: ?XAF(?<balance>[\\d.,]+)",
       "decimalSeparator": ".",
       "dateFormat": "dd-MM-yyyy HH:mm:ss",
       "ownAccount": true
     },
     {
       "id": "uba.transfer-from-orange-money",
-      "version": 1,
+      "version": 2,
       "provider": "UBA",
       "senders": [
         "UBA"
@@ -289,13 +289,75 @@
       "kind": "TRANSFER",
       "direction": "CREDIT",
       "currency": "XAF",
-      "pattern": "^CREDIT Montant ?: ?XAF(?<amount>[\\d.,]+) Compte ?: ?\\S+ Desc ?: ?W2B/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date ?: ?(?<date>\\S+ \\S+) Solde ?: ?XAF(?<balance>[\\d.,]+)",
+      "pattern": "^CREDIT Montant ?: ?XAF(?<amount>[\\d.,]+) Compte ?: ?(?<account>\\S+) Desc ?: ?W2B/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date ?: ?(?<date>\\S+ \\S+) Solde ?: ?XAF(?<balance>[\\d.,]+)",
       "decimalSeparator": ".",
       "dateFormat": "dd-MM-yyyy HH:mm:ss",
       "ownAccount": true
     },
     {
       "id": "uba.mail.transfer-to-orange-money",
+      "version": 4,
+      "provider": "UBA",
+      "senders": [
+        "com.google.android.gm",
+        "com.microsoft.office.outlook"
+      ],
+      "kind": "TRANSFER",
+      "direction": "DEBIT",
+      "currency": "XAF",
+      "pattern": "(?:Type Operation ?: ?D[ée]bit )?Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) (?:.*?Numero Compte ?: ?(?<account>\\S+) )?.*?Details Operation ?: ?B2W/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
+      "decimalSeparator": ".",
+      "dateFormat": "dd-MM-yyyy HH:mm:ss",
+      "ownAccount": true
+    },
+    {
+      "id": "uba.mail.transfer-from-orange-money",
+      "version": 2,
+      "provider": "UBA",
+      "senders": [
+        "com.google.android.gm",
+        "com.microsoft.office.outlook"
+      ],
+      "kind": "TRANSFER",
+      "direction": "CREDIT",
+      "currency": "XAF",
+      "pattern": "(?:Type Operation ?: ?Cr[ée]dit )?Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) (?:.*?Numero Compte ?: ?(?<account>\\S+) )?.*?Details Operation ?: ?W2B/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
+      "decimalSeparator": ".",
+      "dateFormat": "dd-MM-yyyy HH:mm:ss",
+      "ownAccount": true
+    },
+    {
+      "id": "uba.mail.debit",
+      "version": 3,
+      "provider": "UBA",
+      "senders": [
+        "com.google.android.gm",
+        "com.microsoft.office.outlook"
+      ],
+      "kind": "PAYMENT",
+      "direction": "DEBIT",
+      "currency": "XAF",
+      "pattern": "Type Operation ?: ?D[ée]bit Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) (?:.*?Numero Compte ?: ?(?<account>\\S+) )?.*?Details Operation ?: ?(?:\\S*POS PUR @?)?(?<counterparty>.+?)(?: >\\S*)? Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
+      "decimalSeparator": ".",
+      "dateFormat": "dd-MM-yyyy HH:mm:ss"
+    },
+    {
+      "id": "uba.mail.card-payment",
+      "version": 2,
+      "provider": "UBA",
+      "senders": [
+        "com.google.android.gm",
+        "com.microsoft.office.outlook"
+      ],
+      "kind": "PAYMENT",
+      "direction": "DEBIT",
+      "currency": "XAF",
+      "pattern": "(?:Type Operation ?: ?D[ée]bit )?Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) (?:.*?Numero Compte ?: ?(?<account>\\S+) )?.*?Details Operation ?: ?(?:\\S+ )?\\S*PUR @? ?(?<counterparty>.+?)(?: >\\S*)? Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
+      "decimalSeparator": ".",
+      "dateFormat": "dd-MM-yyyy HH:mm:ss"
+    },
+    {
+      "id": "uba.mail.credit",
       "version": 3,
       "provider": "UBA",
       "senders": [
@@ -303,71 +365,9 @@
         "com.microsoft.office.outlook"
       ],
       "kind": "TRANSFER",
-      "direction": "DEBIT",
-      "currency": "XAF",
-      "pattern": "(?:Type Operation ?: ?D[ée]bit )?Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) .*?Details Operation ?: ?B2W/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
-      "decimalSeparator": ".",
-      "dateFormat": "dd-MM-yyyy HH:mm:ss",
-      "ownAccount": true
-    },
-    {
-      "id": "uba.mail.transfer-from-orange-money",
-      "version": 1,
-      "provider": "UBA",
-      "senders": [
-        "com.google.android.gm",
-        "com.microsoft.office.outlook"
-      ],
-      "kind": "TRANSFER",
       "direction": "CREDIT",
       "currency": "XAF",
-      "pattern": "(?:Type Operation ?: ?Cr[ée]dit )?Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) .*?Details Operation ?: ?W2B/(?<reference>[^/ ]+)/\\d+/(?<counterparty>ORANGEMONEYCM) Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
-      "decimalSeparator": ".",
-      "dateFormat": "dd-MM-yyyy HH:mm:ss",
-      "ownAccount": true
-    },
-    {
-      "id": "uba.mail.debit",
-      "version": 2,
-      "provider": "UBA",
-      "senders": [
-        "com.google.android.gm",
-        "com.microsoft.office.outlook"
-      ],
-      "kind": "PAYMENT",
-      "direction": "DEBIT",
-      "currency": "XAF",
-      "pattern": "Type Operation ?: ?D[ée]bit Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) .*?Details Operation ?: ?(?:\\S*POS PUR @?)?(?<counterparty>.+?)(?: >\\S*)? Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
-      "decimalSeparator": ".",
-      "dateFormat": "dd-MM-yyyy HH:mm:ss"
-    },
-    {
-      "id": "uba.mail.card-payment",
-      "version": 1,
-      "provider": "UBA",
-      "senders": [
-        "com.google.android.gm",
-        "com.microsoft.office.outlook"
-      ],
-      "kind": "PAYMENT",
-      "direction": "DEBIT",
-      "currency": "XAF",
-      "pattern": "(?:Type Operation ?: ?D[ée]bit )?Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) .*?Details Operation ?: ?(?:\\S+ )?\\S*PUR @? ?(?<counterparty>.+?)(?: >\\S*)? Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
-      "decimalSeparator": ".",
-      "dateFormat": "dd-MM-yyyy HH:mm:ss"
-    },
-    {
-      "id": "uba.mail.credit",
-      "version": 2,
-      "provider": "UBA",
-      "senders": [
-        "com.google.android.gm",
-        "com.microsoft.office.outlook"
-      ],
-      "kind": "TRANSFER",
-      "direction": "CREDIT",
-      "currency": "XAF",
-      "pattern": "Type Operation ?: ?Cr[ée]dit Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) .*?Details Operation ?: ?(?:UBA CAMERO-)?(?<counterparty>.+?) Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
+      "pattern": "Type Operation ?: ?Cr[ée]dit Montant Operation ?: ?XAF ?(?<amount>[\\d.,]+) (?:.*?Numero Compte ?: ?(?<account>\\S+) )?.*?Details Operation ?: ?(?:UBA CAMERO-)?(?<counterparty>.+?) Date/Heure ?: ?(?<date>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2}:\\d{2})(?: Solde ?: ?XAF ?(?<balance>[\\d.,]+))?",
       "decimalSeparator": ".",
       "dateFormat": "dd-MM-yyyy HH:mm:ss"
     }

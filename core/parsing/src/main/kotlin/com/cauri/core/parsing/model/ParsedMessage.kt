@@ -19,6 +19,10 @@ import java.time.Instant
  * @property occurredAt When the operation happened: the date of the message, or the time of the notification when the
  *   message has no date.
  * @property ownAccount Whether [counterparty] names an account of the user's own: a transfer between their accounts.
+ * @property account Key of the number of the account the message is about (« 912…83 »: its first three and last two
+ *   digits, as the messages mask it); `null` when the message does not write it.
+ * @property counterpartyAccount Key, as [account], of the number of the account of the user's own [counterparty]
+ *   names; `null` when it names none.
  */
 data class ParsedMessage(
     val templateId: String,
@@ -34,4 +38,6 @@ data class ParsedMessage(
     val reference: String?,
     val occurredAt: Instant,
     val ownAccount: Boolean = false,
+    val account: String? = null,
+    val counterpartyAccount: String? = null,
 )

@@ -836,6 +836,23 @@ from the palette, and `screenBackdropShapes()` (the shapes of Cauri) stays in `:
   % notification, a category moved between two budgets, the missing category pointed out, the Analyses card, deletion. A
   carry-over across real periods not seen. A budget whose only category moves to another is left without category.
 
+- [ ] **CAU-21 (two accounts of one bank)** — on the owner's S25, a mail of their second UBA account (another number)
+  was recorded on the UBA account followed. The UBA templates now read the account's number as the messages mask it
+  (`account` group, catalogue 2026.11.08), kept as its first three and last two digits (« 912…83 », `accountKey`), which
+  the UBA SMS, its mails and the Orange Money SMS all keep; and the number of the user's own account a transfer names
+  (`counterpartyAccount`). Each account keeps its number (`accounts.number`, database v27). `SignalProcessor` records a
+  message on the account of its number; a number the user does not follow is offered as an account of its own (« UBA
+  180…24 », `accountChoiceKey`), and a refusal is kept and undone from Réglages as before. An account whose number Cauri
+  does not know takes the one its bank's messages write; with several, Accueil asks « Lequel est ton compte UBA ? »
+  (`AccountNumberCard`, `numberChoices`), nothing being recorded for that bank meanwhile; the answer forgets what other
+  numbers' messages recorded on it (`forgetSignals`: the operation with what rides with it, the other side of a transfer
+  and the balances; an entry merged into it counts again), which are read again. A mail without number is left raw when
+  the bank writes several numbers: its SMS tells. A transfer from Orange Money goes to the UBA account of the number it
+  names. An account is renamed from its balance sheet (« Renommer », `RenameAccountDialog`, `AccountRepository.rename`).
+  25 numbers of the anonymised samples checked by `MessageTemplatesTest`. Checked on the owner's S25: the question, the
+  number chosen, the other account's debit taken off and its offer refused; on the Galaxy S23: a renaming. Two UBA SMS
+  credits (a transfer received, a credit from another bank) still read by no template.
+
 Update this section at the end of each ticket.
 
 ## Way of working

@@ -1,6 +1,8 @@
 package com.cauri.feature.home
 
+import com.cauri.core.capture.signal.AccountNumberChoice
 import com.cauri.core.capture.signal.FakeSignalProcessor
+import com.cauri.core.data.model.Account
 import com.cauri.core.data.model.AccountKind
 import com.cauri.core.data.model.NewAccount
 import io.kotest.matchers.collections.shouldContainExactly
@@ -67,10 +69,10 @@ internal class AccountProposalViewModelTest {
             viewModel.proposal.launchIn(backgroundScope)
 
             // when
-            viewModel.onChoice(provider = "ORANGE_MONEY", follow = true)
+            viewModel.onChoice(account = orangeMoney(), follow = true)
 
             // then
-            processor.followed shouldContainExactly listOf("ORANGE_MONEY")
+            processor.followed shouldContainExactly listOf(orangeMoney())
             viewModel.proposal.value.shouldBeNull()
         }
 
@@ -82,11 +84,31 @@ internal class AccountProposalViewModelTest {
             viewModel.proposal.launchIn(backgroundScope)
 
             // when
-            viewModel.onChoice(provider = "ORANGE_MONEY", follow = false)
+            viewModel.onChoice(account = orangeMoney(), follow = false)
 
             // then
-            processor.ignored shouldContainExactly listOf("ORANGE_MONEY")
+            processor.ignored shouldContainExactly listOf(orangeMoney())
             viewModel.proposal.value.shouldBeNull()
+        }
+    }
+
+    @Nested
+    inner class OnNumber {
+        @Test
+        fun `should keep the number the user chose for the account`() = runTest {
+            // given
+            val account = Account(id = 3, name = "UBA", kind = AccountKind.BANK, provider = "UBA", currency = "XAF")
+            processor.numberChoices.value =
+                listOf(AccountNumberChoice(account = account, numbers = listOf("070…90", "180…24")))
+            val viewModel = AccountProposalViewModel(processor)
+            viewModel.numberChoice.launchIn(backgroundScope)
+
+            // when
+            viewModel.onNumber(accountId = 3, number = "180…24")
+
+            // then
+            processor.chosen shouldContainExactly listOf(3L to "180…24")
+            viewModel.numberChoice.value.shouldBeNull()
         }
     }
 

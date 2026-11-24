@@ -31,4 +31,13 @@ interface AccountRepository {
 
     /** The account of [provider], hidden or not; `null` when the user has none. */
     suspend fun accountOf(provider: String): Account?
+
+    /** Every account of [provider], hidden or not, oldest first: one bank may hold several of the user's accounts. */
+    suspend fun accountsOf(provider: String): List<Account>
+
+    /** Keeps [number], the key of its number as its messages mask it, as the one of the account [id]. */
+    suspend fun setNumber(id: Long, number: String)
+
+    /** Renames the account [id] to [name], trimmed. */
+    suspend fun rename(id: Long, name: String)
 }

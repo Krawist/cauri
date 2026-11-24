@@ -34,4 +34,9 @@ class FakeRawSignalRepository : RawSignalRepository {
     }
 
     override suspend fun lastReceivedAt(): Instant? = signals.maxOfOrNull { it.receivedAt }
+
+    /** Signals already read, which [all] gives besides [signals]. */
+    val read = mutableListOf<RawSignal>()
+
+    override suspend fun all(): List<RawSignal> = (read + signals).sortedBy { it.receivedAt }
 }

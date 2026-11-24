@@ -12,7 +12,8 @@
       "balance": 6825575,
       "counterparty": "ABENA ONANA",
       "reference": null,
-      "occurredAt": "2026-03-03T04:10:12Z"
+      "occurredAt": "2026-03-03T04:10:12Z",
+      "account": "912…83"
     }
   },
   {
@@ -818,7 +819,8 @@
       "balance": 8723469,
       "counterparty": "ORANGEMONEYCM",
       "reference": "OR424581GH86CH",
-      "occurredAt": "2026-08-03T03:17:58Z"
+      "occurredAt": "2026-08-03T03:17:58Z",
+      "account": "825…24"
     }
   },
   {
@@ -834,7 +836,8 @@
       "balance": 2410,
       "counterparty": "UBA UBA 221--407",
       "reference": "CI263585.5817.A11480",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "221…07"
     }
   },
   {
@@ -850,7 +853,8 @@
       "balance": 600929,
       "counterparty": "UBA UBA 965--415",
       "reference": "CI726377.5755.A70125",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "965…15"
     }
   },
   {
@@ -866,7 +870,8 @@
       "balance": 10950,
       "counterparty": "UBA UBA 145--198",
       "reference": "CI757690.2723.D20454",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "145…98"
     }
   },
   {
@@ -882,7 +887,8 @@
       "balance": 153467,
       "counterparty": "UBA UBA 495--567",
       "reference": "CI562298.5641.B34268",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "495…67"
     }
   },
   {
@@ -898,7 +904,8 @@
       "balance": 327219,
       "counterparty": "UBA UBA 518--756",
       "reference": "CI876567.1228.C55060",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "518…56"
     }
   },
   {
@@ -914,7 +921,8 @@
       "balance": 95638,
       "counterparty": "UBA UBA 558--446",
       "reference": "CI536897.8669.A97603",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "558…46"
     }
   },
   {
@@ -930,7 +938,8 @@
       "balance": 315201,
       "counterparty": "UBA UBA 930--335",
       "reference": "CI898947.8342.A36179",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "930…35"
     }
   },
   {
@@ -946,7 +955,8 @@
       "balance": 766554,
       "counterparty": "UBA UBA 950--966",
       "reference": "CI186475.3739.D48025",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "950…66"
     }
   },
   {
@@ -962,7 +972,8 @@
       "balance": 69934,
       "counterparty": "UBA UBA 738--509",
       "reference": "CI421763.7056.C88278",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "738…09"
     }
   },
   {
@@ -978,7 +989,8 @@
       "balance": 58062,
       "counterparty": "UBA UBA 861--197",
       "reference": "CI210624.0866.L77859",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "861…97"
     }
   },
   {
@@ -994,7 +1006,8 @@
       "balance": 49642,
       "counterparty": "UBA UBA 513--301",
       "reference": "CI712895.2272.C21558",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "513…01"
     }
   },
   {
@@ -1010,7 +1023,8 @@
       "balance": 1024,
       "counterparty": "UBA UBA 714--854",
       "reference": "CI740253.3556.B25851",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "714…54"
     }
   },
   {
@@ -1026,7 +1040,8 @@
       "balance": 76592,
       "counterparty": "UBA UBA 362--948",
       "reference": "CI255434.5760.C31298",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "362…48"
     }
   },
   {
@@ -1042,7 +1057,8 @@
       "balance": 9954,
       "counterparty": "UBA UBA 763--672",
       "reference": "CI766262.2369.A11033",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "763…72"
     }
   },
   {
@@ -1058,7 +1074,8 @@
       "balance": 967815,
       "counterparty": "UBA UBA 474--375",
       "reference": "CI775160.9560.A50379",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "474…75"
     }
   },
   {
@@ -1074,7 +1091,8 @@
       "balance": 70221,
       "counterparty": "UBA UBA 200--217",
       "reference": "CI938712.2547.B66786",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "200…17"
     }
   },
   {
@@ -3778,7 +3796,8 @@
       "balance": 7395,
       "counterparty": "UBA 399--842 UBA",
       "reference": "CO146292.4246.C98808",
-      "occurredAt": "2026-01-15T10:00:00Z"
+      "occurredAt": "2026-01-15T10:00:00Z",
+      "counterpartyAccount": "399…42"
     }
   },
   {
@@ -3795,7 +3814,8 @@
       "balance": 4218600,
       "counterparty": "SUPERMARCHE DU CENTRE",
       "reference": null,
-      "occurredAt": "2026-10-14T17:42:10Z"
+      "occurredAt": "2026-10-14T17:42:10Z",
+      "account": "045…17"
     }
   },
   {
@@ -3812,7 +3832,8 @@
       "balance": 3904250,
       "counterparty": "ENTREPRISE TEST",
       "reference": null,
-      "occurredAt": "2026-10-02T08:15:00Z"
+      "occurredAt": "2026-10-02T08:15:00Z",
+      "account": "045…17"
     }
   },
   {
@@ -3829,7 +3850,8 @@
       "balance": 4208600,
       "counterparty": "ORANGEMONEYCM",
       "reference": "REF123456",
-      "occurredAt": "2026-10-21T06:30:05Z"
+      "occurredAt": "2026-10-21T06:30:05Z",
+      "account": "045…17"
     }
   },
   {
@@ -3846,7 +3868,8 @@
       "balance": null,
       "counterparty": "BOULANGERIE TEST",
       "reference": null,
-      "occurredAt": "2026-10-22T11:00:00Z"
+      "occurredAt": "2026-10-22T11:00:00Z",
+      "account": "045…17"
     }
   },
   {
@@ -3862,7 +3885,8 @@
       "balance": 2904115,
       "counterparty": "ORANGEMONEYCM",
       "reference": "OR517203KQ41PZ",
-      "occurredAt": "2026-09-21T15:05:31Z"
+      "occurredAt": "2026-09-21T15:05:31Z",
+      "account": "318…46"
     }
   },
   {
@@ -3912,7 +3936,8 @@
       "balance": 783210,
       "counterparty": "MDTERM-Google Play Mou",
       "reference": null,
-      "occurredAt": "2026-10-17T07:22:45Z"
+      "occurredAt": "2026-10-17T07:22:45Z",
+      "account": "512…37"
     }
   },
   {

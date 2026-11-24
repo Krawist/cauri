@@ -433,6 +433,10 @@ internal class TransactionRepositoryImpl @Inject constructor(
     )
 
     override suspend fun deleteTransaction(id: Long) = transactionDao.delete(id)
+
+    override suspend fun signalsOn(accountId: Long): List<Long> = transactionDao.getSignalsOn(accountId)
+
+    override suspend fun forgetSignals(signalIds: List<Long>) = mergeDao.forgetSignals(signalIds)
 }
 
 // The card of [this], an operation read in a message, with the names and kinds of its accounts and its [fees].

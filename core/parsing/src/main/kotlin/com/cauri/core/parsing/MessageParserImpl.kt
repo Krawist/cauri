@@ -65,6 +65,8 @@ class MessageParserImpl @Inject constructor() : MessageParser {
                 reference = group(REFERENCE),
                 occurredAt = date ?: receivedAt,
                 ownAccount = template.ownAccount,
+                account = group(ACCOUNT)?.let(::accountKey),
+                counterpartyAccount = group(COUNTERPARTY)?.takeIf { template.ownAccount }?.let(::accountKeyIn),
             )
         }
     }
@@ -86,6 +88,7 @@ class MessageParserImpl @Inject constructor() : MessageParser {
         if ("(?<$name>" in template.pattern) groups[name]?.value?.trim()?.takeIf { it.isNotEmpty() } else null
 
     private companion object {
+        const val ACCOUNT = "account"
         const val AMOUNT = "amount"
         const val BALANCE = "balance"
         const val COUNTERPARTY = "counterparty"

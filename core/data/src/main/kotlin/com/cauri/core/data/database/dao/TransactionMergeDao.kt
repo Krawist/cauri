@@ -147,4 +147,60 @@ internal interface TransactionMergeDao {
 
     @Update
     suspend fun updateMerge(merge: TransactionMergeEntity)
+
+    @Query("SELECT * FROM transactions WHERE rawSignalId IN (:signalIds)")
+    suspend fun getBySignals(signalIds: List<Long>): List<TransactionEntity>
+
+    @Query(
+        "SELECT * FROM transactions WHERE transferGroup IN (:transferGroups) OR splitGroup IN (:splitGroups) " +
+            "OR id IN (:ids)",
+    )
+    suspend fun getRelated(ids: List<Long>, transferGroups: List<String>, splitGroups: List<String>):
+        List<TransactionEntity>
+
+    // A fee or the Cash side of a withdrawal has no signal of its own: it rides with its operation, on the same
+    // account at the same time.
+    @Query(
+        "SELECT * FROM transactions WHERE rawSignalId IS NULL AND origin = 'SIGNAL' AND accountId = :accountId " +
+            "AND occurredAt = :at",
+    )
+    suspend fun getRiding(accountId: Long, at: Instant): List<TransactionEntity>
+
+    // The entries merged into [keptIds] count again, as typed.
+    @Query(
+        "UPDATE transactions SET status = 'CONFIRMED' WHERE id IN " +
+            "(SELECT mergedId FROM transaction_merges WHERE keptId IN (:keptIds))",
+    )
+    suspend fun restoreMerged(keptIds: List<Long>)
+
+    @Query("DELETE FROM transactions WHERE id IN (:ids)")
+    suspend fun deleteAll(ids: List<Long>)
+
+    @Query("DELETE FROM account_balances WHERE rawSignalId IN (:signalIds)")
+    suspend fun deleteBalancesOf(signalIds: List<Long>)
+
+    @Query("UPDATE raw_signals SET templateVersion = NULL WHERE id IN (:signalIds)")
+    suspend fun markUnread(signalIds: List<Long>)
+
+    /**
+     * Forgets what the raw signals [signalIds] recorded, all or none, so that they are read again: their transactions,
+     * with the other side of a transfer, the parts of a split, the fees and the Cash side riding with them (and the
+     * signals of those), and the balances they gave; an entry merged into one of them counts again as typed.
+     */
+    @Transaction
+    suspend fun forgetSignals(signalIds: List<Long>) {
+        val read = getBySignals(signalIds)
+        val related = getRelated(
+            ids = read.map { it.id },
+            transferGroups = read.mapNotNull { it.transferGroup },
+            splitGroups = read.mapNotNull { it.splitGroup },
+        )
+        val all = (related + related.flatMap { getRiding(accountId = it.accountId, at = it.occurredAt) })
+            .distinctBy { it.id }
+        val signals = (signalIds + all.mapNotNull { it.rawSignalId }).distinct()
+        restoreMerged(all.map { it.id })
+        deleteAll(all.map { it.id })
+        deleteBalancesOf(signals)
+        markUnread(signals)
+    }
 }

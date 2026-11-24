@@ -20,6 +20,9 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -27,7 +30,8 @@ import kotlinx.coroutines.sync.withLock
 
 /** Default implementation for [SignalProcessor]. */
 @Singleton
-@Suppress("LongParameterList") // One dependency per kind of data the processing reads or writes.
+// One dependency per kind of data the processing reads or writes, one function per step of the reading.
+@Suppress("LongParameterList", "TooManyFunctions")
 internal class SignalProcessorImpl @Inject constructor(
     private val rawSignalRepository: RawSignalRepository,
     private val templateCatalogRepository: TemplateCatalogRepository,
@@ -50,15 +54,22 @@ internal class SignalProcessorImpl @Inject constructor(
 
     override val ignoredAccounts: Flow<List<NewAccount>> = preferencesRepository.ignoredAccounts.map(::known)
 
+    private val choices = MutableStateFlow<List<AccountNumberChoice>>(emptyList())
+
+    override val numberChoices: StateFlow<List<AccountNumberChoice>> = choices.asStateFlow()
+
+    // The account numbers the messages of each provider write, read from every signal once, then from each new one.
+    private var numbersSeen: MutableMap<String, MutableSet<String>>? = null
+
     override suspend fun process() {
-        mutex.withLock {
-            rawSignalRepository.unparsed().forEach { signal ->
-                messageParser.parse(
-                    message = signal.toMessage(),
-                    catalog = templateCatalogRepository.catalog,
-                    zone = ZoneId.systemDefault(),
-                )?.let { record(signal, it) }
-            }
+        mutex.withLock { readSignals() }
+    }
+
+    private suspend fun readSignals() {
+        val unparsed = rawSignalRepository.unparsed().mapNotNull { signal -> parse(signal)?.let { signal to it } }
+        unparsed.forEach { (_, parsed) -> see(parsed) }
+        resolveNumbers()
+        unparsed.forEach { (signal, parsed) -> record(signal, parsed) }
             // Then the phone's model, when it has one, for the messages no template knows.
             if (languageModel.isAvailable()) readWithModel()
             // A transfer between two accounts comes as two messages: once both are read, they become one transfer.
@@ -67,12 +78,27 @@ internal class SignalProcessorImpl @Inject constructor(
             visitRepository.attachTransactions(clock.instant())
             // Each new card: notify now, in the evening, or not at all.
             reminders.decidePending()
-        }
     }
 
-    // The operation [parsed] in [signal], on its account; an account the user does not have is offered instead.
+    // The operation [parsed] in [signal], on its account; an account the user does not have is offered instead. One
+    // bank may hold several of the user's accounts: the account is the one with the number the message writes. A
+    // message without number goes to the bank's one account, unless its messages write several numbers: the SMS of
+    // the same operation tells, the message stays raw. While the user has not said which number is theirs, nothing.
     private suspend fun record(signal: RawSignal, parsed: ParsedMessage) {
-        val account = accountRepository.accountOf(parsed.provider)
+        val accounts = accountRepository.accountsOf(parsed.provider)
+        val number = parsed.account
+        val account = if (number == null) {
+            accounts.singleOrNull()?.takeIf { numbersSeen()[parsed.provider].orEmpty().size <= 1 }
+        } else {
+            accounts.firstOrNull { it.number == number }
+        }
+        val offered = knownAccount(parsed.provider)?.let { known ->
+            when {
+                accounts.isEmpty() -> known
+                number != null && accounts.none { it.number == null } -> known.copy(number = number)
+                else -> null
+            }
+        }?.let(::accountChoiceKey)
         if (account != null) {
             val operation = detectionService.detect(
                 signal = signal,
@@ -81,9 +107,43 @@ internal class SignalProcessorImpl @Inject constructor(
                 accounts = accountRepository.accounts.first(),
             )
             transactionRepository.recordDetected(operation)
-        } else if (knownAccount(parsed.provider) != null) {
-            preferencesRepository.proposeAccount(parsed.provider)
+        } else if (offered != null) {
+            preferencesRepository.proposeAccount(offered)
         }
+    }
+
+    // What a template reads in [signal]; `null` when none does.
+    private fun parse(signal: RawSignal): ParsedMessage? = messageParser.parse(
+        message = signal.toMessage(),
+        catalog = templateCatalogRepository.catalog,
+        zone = ZoneId.systemDefault(),
+    )
+
+    // Keeps the account number [parsed] writes among those of its provider.
+    private suspend fun see(parsed: ParsedMessage) {
+        parsed.account?.let { numbersSeen().getOrPut(parsed.provider) { mutableSetOf() } += it }
+    }
+
+    // The account numbers each provider's messages write, by provider: read from every signal the first time.
+    private suspend fun numbersSeen(): MutableMap<String, MutableSet<String>> = numbersSeen
+        ?: rawSignalRepository.all()
+            .mapNotNull { signal -> parse(signal)?.let { parsed -> parsed.account?.let { parsed.provider to it } } }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, numbers) -> numbers.toMutableSet() }
+            .toMutableMap()
+            .also { numbersSeen = it }
+
+    // An account whose number Cauri does not know takes the one its bank's messages write, the others' numbers left
+    // out; with several, the user says which (numberChoices).
+    private suspend fun resolveNumbers() {
+        val seen = numbersSeen()
+        val pending = accountRepository.accounts.first().filter { it.number == null }.mapNotNull { account ->
+            val others = accountRepository.accountsOf(account.provider).mapNotNull { it.number }.toSet()
+            val numbers = seen[account.provider].orEmpty().minus(others).sorted()
+            if (numbers.size == 1) accountRepository.setNumber(id = account.id, number = numbers.single())
+            AccountNumberChoice(account = account, numbers = numbers).takeIf { numbers.size > 1 }
+        }
+        choices.value = pending
     }
 
     // Each recent message no template read is asked about once, a few at a time: the model takes seconds each. Only
@@ -99,15 +159,34 @@ internal class SignalProcessorImpl @Inject constructor(
             }
     }
 
-    override suspend fun follow(provider: String) {
-        val account = knownAccount(provider)
-        if (account != null && accountRepository.accountOf(provider) == null) accountRepository.createAccount(account)
-        preferencesRepository.clearAccountChoice(provider)
+    override suspend fun follow(account: NewAccount) {
+        val existing = accountRepository.accountsOf(account.provider)
+        val followed = if (account.number == null) {
+            existing.isNotEmpty()
+        } else {
+            existing.any { it.number == account.number }
+        }
+        if (!followed) accountRepository.createAccount(account)
+        preferencesRepository.clearAccountChoice(accountChoiceKey(account))
         process()
     }
 
-    override suspend fun ignore(provider: String) {
-        preferencesRepository.ignoreAccount(provider)
+    override suspend fun ignore(account: NewAccount) {
+        preferencesRepository.ignoreAccount(accountChoiceKey(account))
+    }
+
+    override suspend fun chooseNumber(accountId: Long, number: String) {
+        mutex.withLock {
+            accountRepository.setNumber(id = accountId, number = number)
+            // What was read on it from the messages of another number is read again, on the right account.
+            val read = transactionRepository.signalsOn(accountId).toSet()
+            val elsewhere = rawSignalRepository.all()
+                .filter { it.id in read }
+                .filter { signal -> parse(signal)?.account.let { it != null && it != number } }
+                .map { it.id }
+            transactionRepository.forgetSignals(elsewhere)
+            readSignals()
+        }
     }
 
     private fun known(providers: Set<String>): List<NewAccount> = providers.sorted().mapNotNull(::knownAccount)

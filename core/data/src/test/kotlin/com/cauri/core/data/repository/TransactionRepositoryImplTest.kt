@@ -1009,6 +1009,47 @@ internal class TransactionRepositoryImplTest {
         }
     }
 
+    @Nested
+    inner class ForgetSignals {
+        @Test
+        fun `should forget what a signal recorded, with its fee, and read it again`() = runTest {
+            // given
+            val momoId = database.accountDao().insert(momo())
+            val signalId = database.rawSignalDao().insert(unparsedSignal())
+            repository.recordDetected(
+                operation(rawSignalId = signalId, accountId = momoId, type = DetectedType.EXPENSE, fee = 100),
+            )
+
+            // when
+            repository.forgetSignals(listOf(signalId))
+
+            // then
+            recorded() shouldHaveSize 0
+            database.rawSignalDao().getUnparsed().map { it.id } shouldContainExactly listOf(signalId)
+        }
+
+        @Test
+        fun `should leave what other signals recorded`() = runTest {
+            // given
+            val momoId = database.accountDao().insert(momo())
+            val forgotten = database.rawSignalDao().insert(unparsedSignal())
+            val kept = database.rawSignalDao().insert(unparsedSignal().copy(text = "Paiement de 3000 FCFA"))
+            repository.recordDetected(
+                operation(rawSignalId = forgotten, accountId = momoId, type = DetectedType.EXPENSE, fee = null),
+            )
+            repository.recordDetected(
+                operation(rawSignalId = kept, accountId = momoId, type = DetectedType.EXPENSE, fee = null)
+                    .copy(occurredAt = Instant.ofEpochSecond(2_000)),
+            )
+
+            // when
+            repository.forgetSignals(listOf(forgotten))
+
+            // then
+            recorded().map { it.rawSignalId } shouldContainExactly listOf(kept)
+        }
+    }
+
     private suspend fun recorded(): List<TransactionEntity> =
         TransactionStatus.entries.flatMap { database.transactionDao().observeByStatus(it).first() }
 

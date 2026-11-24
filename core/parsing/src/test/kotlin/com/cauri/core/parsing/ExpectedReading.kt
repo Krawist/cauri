@@ -17,6 +17,8 @@ import kotlinx.serialization.Serializable
  * @property counterparty Merchant or person on the other side; `null` when the message names none.
  * @property reference Reference of the operation; `null` when the message gives none.
  * @property occurredAt When the operation happened, ISO 8601 instant.
+ * @property account Key of the account's number (« 912…83 »); `null` when the message does not write it.
+ * @property counterpartyAccount Key of the number of the user's own account on the other side; `null` for none.
  */
 @Serializable
 internal data class ExpectedReading(
@@ -30,4 +32,6 @@ internal data class ExpectedReading(
     val counterparty: String?,
     val reference: String?,
     val occurredAt: String,
+    val account: String? = null,
+    val counterpartyAccount: String? = null,
 )

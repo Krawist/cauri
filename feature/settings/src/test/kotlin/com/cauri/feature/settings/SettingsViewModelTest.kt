@@ -130,16 +130,15 @@ internal class SettingsViewModelTest {
         @Test
         fun `should follow an ignored account and stop showing it as ignored`() {
             // given
-            processor.ignoredAccounts.value = listOf(
-                NewAccount(name = "UBA", kind = AccountKind.BANK, provider = "UBA", currency = "XAF"),
-            )
+            val uba = NewAccount(name = "UBA", kind = AccountKind.BANK, provider = "UBA", currency = "XAF")
+            processor.ignoredAccounts.value = listOf(uba)
             val viewModel = SettingsViewModel(permissions, battery, preferences, processor, lock)
 
             // when
-            viewModel.onFollowAccount("UBA")
+            viewModel.onFollowAccount(uba)
 
             // then
-            processor.followed shouldContainExactly listOf("UBA")
+            processor.followed shouldContainExactly listOf(uba)
             viewModel.uiState.value.ignoredAccounts.shouldBeEmpty()
         }
     }

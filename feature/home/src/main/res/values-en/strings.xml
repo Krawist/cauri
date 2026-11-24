@@ -3,6 +3,12 @@
     <string name="home_account_follow">Follow this account</string>
     <string name="home_account_ignore">No thanks</string>
     <string name="home_account_label">Account spotted</string>
+    <string name="home_account_number_text">The messages of %1$s are about several accounts. Choose yours: Cauri will offer the others apart.</string>
+    <string name="home_account_number_title">Which one is your %1$s account?</string>
+    <string name="home_account_rename">Rename</string>
+    <string name="home_account_rename_cancel">Cancel</string>
+    <string name="home_account_rename_save">Save</string>
+    <string name="home_account_rename_title">Rename the account</string>
     <string name="home_account_text">Cauri recognised %1$s messages. It can turn them into your payments, which you always confirm. You can change your mind in Settings.</string>
     <string name="home_account_title">Follow your %1$s account?</string>
     <string name="home_add_account_bank">Bank</string>

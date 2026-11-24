@@ -19,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,7 +58,8 @@ private const val MAX_AMOUNT_DIGITS = 8
 /**
  * « Solde d'Orange Money »: the balance the user reads in the operator's app, against the one Cauri shows. Less than
  * shown, « Répartir l'écart » opens the split of the gap through [onSplitGap] (typed, shown); « Enregistrer » keeps the
- * balance and leaves the gap unsplit. A long press on the erase key clears the balance typed.
+ * balance and leaves the gap unsplit. A long press on the erase key clears the balance typed. « Renommer » changes the
+ * account's name.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,6 +71,7 @@ internal fun BalanceSheet(
 ) {
     val palette = CauriTheme.palette
     var digits by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf(balance.account.name) }
     val typed = digits.toLongOrNull()
     val shown = balance.amount
     // The first balance has nothing to compare to.
@@ -95,9 +98,12 @@ internal fun BalanceSheet(
                     .padding(start = CauriSpacing.xl, end = CauriSpacing.xl, bottom = CauriSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(CauriSpacing.l),
             ) {
-                Text(
-                    text = stringResource(R.string.home_balance_title, balance.account.name),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                SheetTitle(
+                    name = name,
+                    onRename = {
+                        name = it.trim()
+                        viewModel.onRename(accountId = balance.account.id, name = it)
+                    },
                 )
                 Text(
                     text = stringResource(R.string.home_balance_hint),
@@ -127,6 +133,32 @@ internal fun BalanceSheet(
 }
 
 // « 10 000 F », large and centred, the currency smaller; « 0 F » before the first digit.
+// « Solde d'UBA Perso » and « Renommer », which asks the new name and gives it to [onRename].
+@Composable
+private fun SheetTitle(name: String, onRename: (String) -> Unit) {
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.home_balance_title, name),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { renaming = true }) {
+            Text(text = stringResource(R.string.home_account_rename), color = CauriTheme.palette.accentText)
+        }
+    }
+    if (renaming) {
+        RenameAccountDialog(
+            name = name,
+            onRename = {
+                renaming = false
+                onRename(it)
+            },
+            onDismiss = { renaming = false },
+        )
+    }
+}
+
 @Composable
 private fun TypedAmount(typed: Long?) {
     val palette = CauriTheme.palette

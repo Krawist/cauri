@@ -26,4 +26,7 @@ interface RawSignalRepository {
 
     /** When the last signal was received; `null` while Cauri kept none. */
     suspend fun lastReceivedAt(): Instant?
+
+    /** Every signal kept, read or not, oldest first: what they say can always be read again. */
+    suspend fun all(): List<RawSignal>
 }

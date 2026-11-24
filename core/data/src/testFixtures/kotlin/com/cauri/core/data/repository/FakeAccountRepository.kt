@@ -13,6 +13,15 @@ class FakeAccountRepository : AccountRepository {
     /** The accounts [accountOf] finds, by provider. */
     val byProvider = mutableMapOf<String, Account>()
 
+    /** Accounts [accountsOf] finds besides those of [byProvider]: a second account of a bank. */
+    val others = mutableListOf<Account>()
+
+    /** Numbers set through [setNumber], by account. */
+    val numbers = mutableMapOf<Long, String>()
+
+    /** Names set through [rename], by account. */
+    val names = mutableMapOf<Long, String>()
+
     override val accounts = MutableStateFlow(emptyList<Account>())
 
     override val balances = MutableStateFlow(emptyList<AccountBalance>())
@@ -37,9 +46,21 @@ class FakeAccountRepository : AccountRepository {
             kind = account.kind,
             provider = account.provider,
             currency = account.currency,
+            number = account.number,
         )
         return id
     }
 
     override suspend fun accountOf(provider: String): Account? = byProvider[provider]
+
+    override suspend fun accountsOf(provider: String): List<Account> =
+        listOfNotNull(byProvider[provider]) + others.filter { it.provider == provider }
+
+    override suspend fun setNumber(id: Long, number: String) {
+        numbers[id] = number
+    }
+
+    override suspend fun rename(id: Long, name: String) {
+        names[id] = name
+    }
 }

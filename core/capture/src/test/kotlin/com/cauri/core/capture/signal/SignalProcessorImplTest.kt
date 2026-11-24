@@ -2,6 +2,7 @@ package com.cauri.core.capture.signal
 
 import com.cauri.core.ai.FakeLanguageModel
 import com.cauri.core.capture.reminder.CountingDecider
+import com.cauri.core.data.model.Account
 import com.cauri.core.data.model.AccountKind
 import com.cauri.core.data.model.DetectedType
 import com.cauri.core.data.model.NewAccount
@@ -53,6 +54,16 @@ internal class SignalProcessorImplTest {
                         currency = "XAF",
                         pattern = "Paiement de (?<amount>\\d+) FCFA",
                     ),
+                    MessageTemplate(
+                        id = "uba.debit",
+                        version = 1,
+                        provider = "UBA",
+                        senders = listOf("UBA"),
+                        kind = MessageKind.PAYMENT,
+                        direction = Direction.DEBIT,
+                        currency = "XAF",
+                        pattern = "DEBIT (?<amount>\\d+) Compte: (?<account>\\S+)",
+                    ),
                 ),
             )
         },
@@ -101,7 +112,7 @@ internal class SignalProcessorImplTest {
         @Test
         fun `should not offer again an account the user ignored`() = runTest {
             // given
-            processor.ignore("ORANGE_MONEY")
+            processor.ignore(orangeMoney())
             payment(text = "Paiement de 2500 FCFA")
 
             // when
@@ -173,6 +184,97 @@ internal class SignalProcessorImplTest {
     }
 
     @Nested
+    inner class AccountNumbers {
+        @Test
+        fun `should record a message on the account of the number it writes`() = runTest {
+            // given
+            accounts.byProvider["UBA"] = uba(id = 3, number = "912…83")
+            accounts.others += uba(id = 4, number = "180…24")
+            ubaDebit(text = "DEBIT 5000 Compte: 180XXXXXXX24")
+
+            // when
+            processor.process()
+
+            // then
+            transactions.detected.map { it.accountId } shouldContainExactly listOf(4L)
+        }
+
+        @Test
+        fun `should offer to follow the account of a number the user does not follow`() = runTest {
+            // given
+            accounts.byProvider["UBA"] = uba(id = 3, number = "912…83")
+            ubaDebit(text = "DEBIT 5000 Compte: 180XXXXXXX24")
+
+            // when
+            processor.process()
+
+            // then
+            transactions.detected.shouldBeEmpty()
+            processor.proposedAccounts.first() shouldContainExactly listOf(
+                NewAccount(
+                    name = "UBA 180…24",
+                    kind = AccountKind.BANK,
+                    provider = "UBA",
+                    currency = "XAF",
+                    number = "180…24",
+                ),
+            )
+        }
+
+        @Test
+        fun `should give an account the one number its bank's messages write`() = runTest {
+            // given
+            val account = uba(id = 3, number = null)
+            accounts.byProvider["UBA"] = account
+            accounts.accounts.value = listOf(account)
+            ubaDebit(text = "DEBIT 5000 Compte: 912XXXXXXX83")
+
+            // when
+            processor.process()
+
+            // then
+            accounts.numbers shouldBe mapOf(3L to "912…83")
+        }
+
+        @Test
+        fun `should ask which number is the account's when its bank's messages write several`() = runTest {
+            // given
+            val account = uba(id = 3, number = null)
+            accounts.byProvider["UBA"] = account
+            accounts.accounts.value = listOf(account)
+            ubaDebit(text = "DEBIT 5000 Compte: 912XXXXXXX83")
+            ubaDebit(text = "DEBIT 7000 Compte: 180XXXXXXX24")
+
+            // when
+            processor.process()
+
+            // then
+            processor.numberChoices.value shouldContainExactly
+                listOf(AccountNumberChoice(account = account, numbers = listOf("180…24", "912…83")))
+            transactions.detected.shouldBeEmpty()
+        }
+    }
+
+    @Nested
+    inner class ChooseNumber {
+        @Test
+        fun `should read again what another number's messages recorded on the account`() = runTest {
+            // given
+            accounts.byProvider["UBA"] = uba(id = 3, number = null)
+            ubaDebit(text = "DEBIT 5000 Compte: 912XXXXXXX83")
+            ubaDebit(text = "DEBIT 7000 Compte: 180XXXXXXX24")
+            transactions.signalsByAccount[3] = listOf(1L, 2L)
+
+            // when
+            processor.chooseNumber(accountId = 3, number = "912…83")
+
+            // then
+            accounts.numbers shouldBe mapOf(3L to "912…83")
+            transactions.forgotten shouldContainExactly listOf(2L)
+        }
+    }
+
+    @Nested
     inner class Follow {
         @Test
         fun `should create the account and read its messages received so far`() = runTest {
@@ -181,7 +283,7 @@ internal class SignalProcessorImplTest {
             processor.process()
 
             // when
-            processor.follow("ORANGE_MONEY")
+            processor.follow(orangeMoney())
 
             // then
             accounts.created shouldContainExactly listOf(orangeMoney())
@@ -192,10 +294,10 @@ internal class SignalProcessorImplTest {
         @Test
         fun `should let the user follow an account they ignored`() = runTest {
             // given
-            processor.ignore("ORANGE_MONEY")
+            processor.ignore(orangeMoney())
 
             // when
-            processor.follow("ORANGE_MONEY")
+            processor.follow(orangeMoney())
 
             // then
             processor.ignoredAccounts.first().shouldBeEmpty()
@@ -212,7 +314,7 @@ internal class SignalProcessorImplTest {
             processor.process()
 
             // when
-            processor.ignore("ORANGE_MONEY")
+            processor.ignore(orangeMoney())
 
             // then
             processor.proposedAccounts.first().shouldBeEmpty()
@@ -229,6 +331,18 @@ internal class SignalProcessorImplTest {
             receivedAt = Instant.now(),
         )
     }
+
+    private suspend fun ubaDebit(text: String) {
+        rawSignals.record(
+            sender = "com.samsung.android.messaging",
+            title = "UBA",
+            text = text,
+            receivedAt = Instant.now(),
+        )
+    }
+
+    private fun uba(id: Long, number: String?) =
+        Account(id = id, name = "UBA", kind = AccountKind.BANK, provider = "UBA", currency = "XAF", number = number)
 
     private fun orangeMoney() =
         NewAccount(name = "Orange Money", kind = AccountKind.MOBILE_MONEY, provider = "ORANGE_MONEY", currency = "XAF")

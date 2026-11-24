@@ -196,6 +196,57 @@ internal class AccountRepositoryImplTest {
         }
     }
 
+    @Nested
+    inner class AccountsOf {
+        @Test
+        fun `should find every account of a provider, oldest first`() = runTest {
+            // given
+            val uba = NewAccount(name = "UBA", kind = AccountKind.BANK, provider = "UBA", currency = "XAF")
+            val personal = repository.createAccount(uba.copy(number = "912…83"))
+            val business = repository.createAccount(uba.copy(name = "UBA Pro", number = "180…24"))
+
+            // when
+            val accounts = repository.accountsOf("UBA")
+
+            // then
+            accounts.map { it.id to it.number } shouldBe listOf(personal to "912…83", business to "180…24")
+        }
+    }
+
+    @Nested
+    inner class SetNumber {
+        @Test
+        fun `should keep the number of an account`() = runTest {
+            // given
+            val id = repository.createAccount(
+                NewAccount(name = "UBA", kind = AccountKind.BANK, provider = "UBA", currency = "XAF"),
+            )
+
+            // when
+            repository.setNumber(id = id, number = "912…83")
+
+            // then
+            repository.accountOf("UBA")?.number shouldBe "912…83"
+        }
+    }
+
+    @Nested
+    inner class Rename {
+        @Test
+        fun `should rename an account, the name trimmed`() = runTest {
+            // given
+            val id = repository.createAccount(
+                NewAccount(name = "UBA", kind = AccountKind.BANK, provider = "UBA", currency = "XAF"),
+            )
+
+            // when
+            repository.rename(id = id, name = " UBA Perso ")
+
+            // then
+            repository.accountOf("UBA")?.name shouldBe "UBA Perso"
+        }
+    }
+
     private suspend fun signal() = database.rawSignalDao().insert(
         RawSignalEntity(
             sender = "com.samsung.android.messaging",

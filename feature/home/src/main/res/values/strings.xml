@@ -3,6 +3,12 @@
     <string name="home_account_follow">Suivre ce compte</string>
     <string name="home_account_ignore">Non merci</string>
     <string name="home_account_label">Compte repéré</string>
+    <string name="home_account_number_text">Les messages de %1$s parlent de plusieurs comptes. Choisis le tien : Cauri te proposera les autres à part.</string>
+    <string name="home_account_number_title">Lequel est ton compte %1$s ?</string>
+    <string name="home_account_rename">Renommer</string>
+    <string name="home_account_rename_cancel">Annuler</string>
+    <string name="home_account_rename_save">Enregistrer</string>
+    <string name="home_account_rename_title">Renommer le compte</string>
     <string name="home_account_text">Cauri a reconnu des messages %1$s. Il peut en tirer tes paiements, que tu confirmeras toujours. Tu pourras changer d\'avis dans Réglages.</string>
     <string name="home_account_title">Suivre ton compte %1$s ?</string>
     <string name="home_add_account_bank">Banque</string>

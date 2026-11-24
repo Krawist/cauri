@@ -94,4 +94,16 @@ class FakeTransactionRepository : TransactionRepository {
     override suspend fun deleteTransaction(id: Long) {
         cashExpenses.removeAll { it.id == id }
     }
+
+    /** What [signalsOn] answers, by account. */
+    val signalsByAccount = mutableMapOf<Long, List<Long>>()
+
+    /** The signals forgotten through [forgetSignals]. */
+    val forgotten = mutableListOf<Long>()
+
+    override suspend fun signalsOn(accountId: Long): List<Long> = signalsByAccount[accountId].orEmpty()
+
+    override suspend fun forgetSignals(signalIds: List<Long>) {
+        forgotten += signalIds
+    }
 }

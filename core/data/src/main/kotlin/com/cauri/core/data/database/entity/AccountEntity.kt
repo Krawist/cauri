@@ -16,6 +16,8 @@ import com.cauri.core.data.model.CASH_PROVIDER
  *   the Cash account.
  * @property currency ISO 4217 code of the amounts of this account's transactions, such as `XAF`.
  * @property status Active, or hidden by the user (its transactions are kept).
+ * @property number Key of its number as its messages mask it (« 912…83 »: the first three and last two digits), which
+ *   tells two accounts of one bank apart; `null` until Cauri knows it.
  */
 @Entity(tableName = "accounts")
 internal data class AccountEntity(
@@ -25,6 +27,7 @@ internal data class AccountEntity(
     val provider: String,
     val currency: String,
     val status: AccountStatus,
+    val number: String? = null,
 ) {
     companion object {
         const val CASH_ACCOUNT_ID = 1L

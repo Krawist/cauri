@@ -48,13 +48,21 @@ internal class DetectionServiceImpl @Inject constructor() : DetectionService {
     }
 
     // The user's other account a transfer between their accounts names: « ORANGEMONEYCM » is Orange Money, « UBA UBA
-    // 221--407 » is UBA. Never the Cash account, nor [account] itself; `null` for any other message.
+    // 221--407 » is UBA. Never the Cash account, nor [account] itself; `null` for any other message. When the message
+    // writes the number of that account, it is the account with that number, or the one of that bank whose number
+    // Cauri does not know yet: another account of the bank, not followed, is no transfer between the user's accounts.
     private fun counterpart(parsed: ParsedMessage, account: Account, accounts: List<Account>): Account? {
         val named = parsed.counterparty?.takeIf { parsed.ownAccount }?.let(::plain) ?: return null
-        return accounts.firstOrNull { other ->
+        val candidates = accounts.filter { other ->
             other.id != account.id &&
                 other.kind != AccountKind.CASH &&
                 (plain(other.name) in named || plain(other.provider) in named)
+        }
+        val number = parsed.counterpartyAccount
+        return if (number == null) {
+            candidates.firstOrNull()
+        } else {
+            candidates.firstOrNull { it.number == number } ?: candidates.singleOrNull { it.number == null }
         }
     }
 

@@ -11,6 +11,8 @@ import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
 /** The money moving on the user's accounts. */
+// One function per way money is recorded, read or forgotten.
+@Suppress("TooManyFunctions")
 interface TransactionRepository {
     /** The operations read in messages and waiting for the user's confirmation, newest first. */
     val pending: Flow<List<PendingOperation>>
@@ -61,4 +63,13 @@ interface TransactionRepository {
 
     /** Deletes the transaction [id], such as an expense the user undid right away. */
     suspend fun deleteTransaction(id: Long)
+
+    /** The raw signals whose operations were recorded on [accountId]. */
+    suspend fun signalsOn(accountId: Long): List<Long>
+
+    /**
+     * Forgets what the raw signals [signalIds] recorded (their operations, with what rides with them, and the balances
+     * they gave), so that they are read again: a message read on the wrong account goes to the right one.
+     */
+    suspend fun forgetSignals(signalIds: List<Long>)
 }

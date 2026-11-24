@@ -58,6 +58,8 @@ internal class MessageTemplatesTest {
                     reference = it.reference,
                     occurredAt = Instant.parse(it.occurredAt),
                     ownAccount = template.ownAccount,
+                    account = it.account,
+                    counterpartyAccount = it.counterpartyAccount,
                 )
             }
         }

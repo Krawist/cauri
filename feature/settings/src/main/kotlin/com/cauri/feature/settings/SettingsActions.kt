@@ -1,6 +1,7 @@
 package com.cauri.feature.settings
 
 import com.cauri.core.data.model.CountReminderSettings
+import com.cauri.core.data.model.NewAccount
 
 /** What the user can do on the settings screen. */
 // One function per row of the screen.
@@ -40,5 +41,5 @@ internal interface SettingsActions {
     fun onCountReminderChange(settings: CountReminderSettings)
 
     /** Follows the account of [provider] the user had chosen not to follow. */
-    fun onFollowAccount(provider: String)
+    fun onFollowAccount(account: NewAccount)
 }

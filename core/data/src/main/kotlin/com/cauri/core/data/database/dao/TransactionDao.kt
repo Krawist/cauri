@@ -35,6 +35,10 @@ internal interface TransactionDao {
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** The raw signals whose operations were recorded on [accountId]. */
+    @Query("SELECT rawSignalId FROM transactions WHERE accountId = :accountId AND rawSignalId IS NOT NULL")
+    suspend fun getSignalsOn(accountId: Long): List<Long>
+
     /** The two sides of a transfer. */
     @Query("SELECT * FROM transactions WHERE transferGroup = :transferGroup")
     suspend fun getByTransferGroup(transferGroup: String): List<TransactionEntity>

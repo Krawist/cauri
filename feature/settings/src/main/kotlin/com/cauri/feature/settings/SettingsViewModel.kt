@@ -10,6 +10,7 @@ import com.cauri.core.capture.permission.PermissionService
 import com.cauri.core.capture.security.AppLockService
 import com.cauri.core.capture.signal.SignalProcessor
 import com.cauri.core.data.model.CountReminderSettings
+import com.cauri.core.data.model.NewAccount
 import com.cauri.core.data.preferences.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -76,9 +77,9 @@ internal class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferences.saveCountReminder(settings) }
     }
 
-    /** Follows the account of [provider] and reads the messages it received so far. */
-    fun onFollowAccount(provider: String) {
-        viewModelScope.launch { processor.follow(provider) }
+    /** Follows [account] and reads the messages it received so far. */
+    fun onFollowAccount(account: NewAccount) {
+        viewModelScope.launch { processor.follow(account) }
     }
 
     /** System screen where the user gives or takes back the access to the notifications. */

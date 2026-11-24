@@ -36,12 +36,21 @@ import com.cauri.core.design.theme.CauriTheme
 
 private val ButtonHeight = 44.dp
 
-/** Offers to follow the account Cauri recognised messages of; shows nothing when there is none. */
+/**
+ * Asks which number is the user's account when its bank's messages write several, else offers to follow the account
+ * Cauri recognised messages of; shows nothing when there is neither.
+ */
 @Composable
 internal fun AccountProposal(viewModel: AccountProposalViewModel = hiltViewModel()) {
     val proposal by viewModel.proposal.collectAsStateWithLifecycle()
-    proposal?.let { account ->
-        AccountProposalCard(account = account, onChoice = { follow -> viewModel.onChoice(account.provider, follow) })
+    val numberChoice by viewModel.numberChoice.collectAsStateWithLifecycle()
+    val choice = numberChoice
+    if (choice != null) {
+        AccountNumberCard(choice = choice, onNumber = { viewModel.onNumber(choice.account.id, it) })
+    } else {
+        proposal?.let { account ->
+            AccountProposalCard(account = account, onChoice = { follow -> viewModel.onChoice(account, follow) })
+        }
     }
 }
 

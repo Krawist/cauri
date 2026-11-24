@@ -88,7 +88,7 @@ internal fun SettingsScreen(
 
             override fun onCountReminderChange(settings: CountReminderSettings) = viewModel.onReminderChange(settings)
 
-            override fun onFollowAccount(provider: String) = viewModel.onFollowAccount(provider)
+            override fun onFollowAccount(account: NewAccount) = viewModel.onFollowAccount(account)
         }
     }
     SettingsContent(state = state, actions = actions)
@@ -227,7 +227,7 @@ private fun IgnoredAccountsGroup(accounts: List<NewAccount>, actions: SettingsAc
                 title = account.name,
                 text = stringResource(R.string.settings_ignored_account_text),
                 status = off(R.string.settings_ignored),
-                onClick = { actions.onFollowAccount(account.provider) },
+                onClick = { actions.onFollowAccount(account) },
             )
         }
     }
@@ -347,5 +347,5 @@ private object PreviewSettingsActions : SettingsActions {
 
     override fun onCountReminderChange(settings: CountReminderSettings) = Unit
 
-    override fun onFollowAccount(provider: String) = Unit
+    override fun onFollowAccount(account: NewAccount) = Unit
 }

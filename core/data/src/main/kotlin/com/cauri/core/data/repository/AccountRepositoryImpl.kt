@@ -55,8 +55,15 @@ internal class AccountRepositoryImpl @Inject constructor(
 
     override suspend fun accountOf(provider: String): Account? = accountDao.getByProvider(provider)?.toModel()
 
+    override suspend fun accountsOf(provider: String): List<Account> =
+        accountDao.getAllByProvider(provider).map { it.toModel() }
+
+    override suspend fun setNumber(id: Long, number: String) = accountDao.setNumber(id = id, number = number)
+
+    override suspend fun rename(id: Long, name: String) = accountDao.rename(id = id, name = name.trim())
+
     private fun AccountEntity.toModel() =
-        Account(id = id, name = name, kind = kind, provider = provider, currency = currency)
+        Account(id = id, name = name, kind = kind, provider = provider, currency = currency, number = number)
 
     private fun NewAccount.toEntity() = AccountEntity(
         name = name,
@@ -64,5 +71,6 @@ internal class AccountRepositoryImpl @Inject constructor(
         provider = provider,
         currency = currency,
         status = AccountStatus.ACTIVE,
+        number = number,
     )
 }

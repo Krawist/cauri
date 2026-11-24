@@ -147,6 +147,44 @@ internal class DetectionServiceImplTest {
         }
 
         @Test
+        fun `should make a transfer to the account with the number the message writes`() {
+            // given
+            val parsed = parsed(kind = MessageKind.TRANSFER, direction = Direction.DEBIT, currency = "XAF", fees = null)
+                .copy(counterparty = "UBA UBA 180--824", ownAccount = true, counterpartyAccount = "180…24")
+            val personal = uba().copy(number = "912…83")
+            val business = uba().copy(id = 4, number = "180…24")
+
+            // when
+            val operation = service.detect(
+                signal = signal(),
+                parsed = parsed,
+                account = orangeMoney(),
+                accounts = listOf(orangeMoney(), personal, business),
+            )
+
+            // then
+            operation.counterpartAccountId shouldBe 4
+        }
+
+        @Test
+        fun `should keep an expense when the account of that number is not followed`() {
+            // given
+            val parsed = parsed(kind = MessageKind.TRANSFER, direction = Direction.DEBIT, currency = "XAF", fees = null)
+                .copy(counterparty = "UBA UBA 180--824", ownAccount = true, counterpartyAccount = "180…24")
+
+            // when
+            val operation = service.detect(
+                signal = signal(),
+                parsed = parsed,
+                account = orangeMoney(),
+                accounts = listOf(orangeMoney(), uba().copy(number = "912…83")),
+            )
+
+            // then
+            operation.type shouldBe DetectedType.EXPENSE
+        }
+
+        @Test
         fun `should keep an expense when the account named is not followed`() {
             // given
             val parsed = parsed(kind = MessageKind.TRANSFER, direction = Direction.DEBIT, currency = "XAF", fees = null)

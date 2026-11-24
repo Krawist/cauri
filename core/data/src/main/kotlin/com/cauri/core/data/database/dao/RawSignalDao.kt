@@ -28,6 +28,10 @@ internal interface RawSignalDao {
     suspend fun getLastReceivedAt(): Instant?
 
     /** The signals no template recognised yet, oldest first, to replay when a template is added. */
+    /** Every signal kept, oldest first. */
+    @Query("SELECT * FROM raw_signals ORDER BY receivedAt")
+    suspend fun getAll(): List<RawSignalEntity>
+
     @Query("SELECT * FROM raw_signals WHERE templateVersion IS NULL ORDER BY receivedAt")
     suspend fun getUnparsed(): List<RawSignalEntity>
 
