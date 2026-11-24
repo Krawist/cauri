@@ -94,7 +94,7 @@ Before implementing a screen, look at its mockup. Amounts, names and dates in th
 | `:feature:settings`     | Settings: permission and battery statuses, reminders      | 10, 11, 38     |
 | `:feature:places`       | « Mes lieux », the screen of a place                      | 33             |
 | `:feature:goals`        | « Objectifs »: savings, tontines, envelopes               | 44             |
-| `:feature:insights`     | « Analyses »: budgets suggested, insights                 | 45, 47         |
+| `:feature:insights`     | « Analyses » and « Budgets »: budgets, insights           | 45, 47, 58     |
 | `:core:design`          | Theme, palette light and dark, glass surface, components  | 02, 03         |
 | `:core:data`            | DataStore preferences, Room database                      | 05, 12, 13     |
 | `:core:capture`         | Permissions, notifications, signals, health, geofences    | 10–24, 33      |
@@ -817,6 +817,24 @@ from the palette, and `screenBackdropShapes()` (the shapes of Cauri) stays in `:
   `uba.mail.card-payment` reads the mail of a purchase whose « Type Operation » Gmail hides, after `uba.mail.debit`.
   `ModelMessageReaderImpl` now finds the amounts whose thousands a comma or a dot groups (CAU-50). Two samples
   anonymised in `collected_messages.json`. Not checked on a phone: the waiting debit is read again when Accueil opens.
+
+- [ ] **CAU-58** — budgets of the user's own, each covering several expense categories, one budget at most per category,
+  its sub-categories following it (`Budget`, `BudgetRepository`, `BudgetService` with JVM tests; database v26, a manual
+  migration (`BudgetsMigration`): `budgets`, `budget_categories`, `ignored_budget_suggestions`, each budget per category
+  of CAU-45 becoming a monthly budget of that category alone). « Budgets » replaces « Objectifs » in the bottom bar for
+  now (`BudgetsGraph` in `:feature:insights`; « Objectifs » kept in `:feature:goals`, not wired): « Reste à dépenser »
+  or « Dépassement », out of what is budgeted and a day, the share each budget spent, one card per budget (« Reste 30
+  000 F » or « Dépassé de 3 500 F » in coral, its categories, « 60 000 / 90 000 F ») and « Hors budget ce mois », the
+  expenses without category included. Its sheet (`BudgetSheet`), as the mockup « Modifier le budget »: name, amount (the
+  phone's keyboard, as the mockup), « Par mois » or « Par semaine » (from Monday), seven colours (`violet`, `pink` and
+  `blue` in the palette), the categories (one of another budget moves after « Déplacer … ? »), Cauri's suggestion for
+  them (CAU-45's six weeks, brought to the period), « M'alerter à 80 % » (one notification a period,
+  `BudgetAlertWatcher` started by `CauriApplication`, its tap opening « Budgets ») and « Reporter le reste » (what a
+  period leaves goes to the next, never an overrun, from when it is turned on), « Supprimer » and « Enregistrer ». «
+  Analyses » shows the card « Budgets » with « Gérer » in place of « Dépenses par catégorie », and its overrun is a
+  budget's. Checked on the Galaxy S23 in dark and light mode: a budget created, made weekly with the carry-over, the 80
+  % notification, a category moved between two budgets, the missing category pointed out, the Analyses card, deletion. A
+  carry-over across real periods not seen. A budget whose only category moves to another is left without category.
 
 Update this section at the end of each ticket.
 

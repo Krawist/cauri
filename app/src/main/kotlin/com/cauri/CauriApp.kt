@@ -45,12 +45,12 @@ import com.cauri.core.design.theme.CauriTheme
 import com.cauri.feature.cash.cashGraph
 import com.cauri.feature.cash.navigateToBalanceGap
 import com.cauri.feature.cash.navigateToCashCount
-import com.cauri.feature.goals.GoalsGraph
-import com.cauri.feature.goals.goalsGraph
 import com.cauri.feature.home.HomeGraph
 import com.cauri.feature.home.homeGraph
 import com.cauri.feature.home.navigateToEveningSummary
 import com.cauri.feature.insights.InsightsGraph
+import com.cauri.feature.insights.budgets.BudgetsGraph
+import com.cauri.feature.insights.budgets.budgetsGraph
 import com.cauri.feature.insights.insightsGraph
 import com.cauri.feature.onboarding.OnboardingGraph
 import com.cauri.feature.onboarding.onboardingGraph
@@ -125,13 +125,14 @@ private fun NavHostController.open(target: NotificationTarget, onEdit: (Long) ->
         NotificationTarget.Settings -> navigateToSettings()
         NotificationTarget.SuggestedPlace -> navigateToSuggestedPlace()
         NotificationTarget.EveningSummaryScreen -> navigateToEveningSummary()
+        NotificationTarget.Budgets -> navigateToTab(BudgetsGraph)
         // The sheets show over the screen the app opens on.
         is NotificationTarget.EditTransaction -> onEdit(target.transactionId)
         NotificationTarget.QuickEntry -> onQuickEntry()
     }
 
 // The tabs of the bottom bar, in order, by the route of their graph.
-private val TabRoutes = listOf(HomeGraph, ActivityGraph, GoalsGraph, InsightsGraph)
+private val TabRoutes = listOf(HomeGraph, ActivityGraph, BudgetsGraph, InsightsGraph)
 
 @Composable
 private fun CauriNavHost(
@@ -233,8 +234,8 @@ private fun NavGraphBuilder.cauriGraphs(
         onSplitBalanceGap = navController::navigateToBalanceGap,
     )
     activityGraph(onEditTransaction = onEditTransaction)
-    goalsGraph()
-    insightsGraph()
+    budgetsGraph()
+    insightsGraph(onManageBudgets = { navController.navigateToTab(BudgetsGraph) })
     cashGraph(navController = navController, onBack = { navController.popBackStack() })
     settingsGraph(
         navController = navController,
@@ -263,7 +264,10 @@ private fun TabBar(selectedTab: Int, onTabSelected: (Int) -> Unit, onAdd: () -> 
                 icon = DesignR.drawable.ic_nav_activity,
                 label = stringResource(R.string.tab_activity),
             ),
-            BottomBarTab(icon = DesignR.drawable.ic_nav_goals, label = stringResource(R.string.tab_goals)),
+            BottomBarTab(
+                icon = DesignR.drawable.ic_nav_budgets,
+                label = stringResource(R.string.tab_budgets),
+            ),
             BottomBarTab(
                 icon = DesignR.drawable.ic_nav_insights,
                 label = stringResource(R.string.tab_insights),

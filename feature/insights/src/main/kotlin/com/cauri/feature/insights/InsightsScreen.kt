@@ -25,6 +25,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cauri.core.data.model.BudgetOverrun
+import com.cauri.core.data.model.BudgetPeriod
+import com.cauri.core.data.model.BudgetsOverview
 import com.cauri.core.data.model.HabitCost
 import com.cauri.core.data.model.Insights
 import com.cauri.core.design.R as DesignR
@@ -39,11 +41,12 @@ import java.time.format.DateTimeFormatter
 private val BottomSpace = 120.dp
 
 /**
- * « Analyses »: the month, its share of cash, the categories against their budgets, the budget gone over and the
- * costliest habit, then the budgets Cauri suggests from real spending, each accepted, adjusted or ignored.
+ * « Analyses »: the month, its share of cash, where the budgets stand (« Gérer » opening them with [onManageBudgets]),
+ * the budget gone over and the costliest habit, then the budgets Cauri suggests from real spending, each accepted,
+ * adjusted or ignored.
  */
 @Composable
-internal fun InsightsScreen(viewModel: InsightsViewModel = hiltViewModel()) {
+internal fun InsightsScreen(onManageBudgets: () -> Unit, viewModel: InsightsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val palette = CauriTheme.palette
     LifecycleResumeEffect(Unit) {
@@ -61,7 +64,9 @@ internal fun InsightsScreen(viewModel: InsightsViewModel = hiltViewModel()) {
         verticalArrangement = Arrangement.spacedBy(CauriSpacing.m + 2.dp),
     ) {
         item { Header(month = state.month) }
-        state.insights?.let { insights -> figures(insights) }
+        state.insights?.let { insights ->
+            figures(insights = insights, budgets = state.budgets, onManageBudgets = onManageBudgets)
+        }
         if (state.suggestions.isEmpty()) {
             item {
                 Text(
@@ -99,7 +104,7 @@ internal fun InsightsScreen(viewModel: InsightsViewModel = hiltViewModel()) {
 }
 
 // The figures of the month, each card only once it has something to tell.
-private fun LazyListScope.figures(insights: Insights) {
+private fun LazyListScope.figures(insights: Insights, budgets: BudgetsOverview?, onManageBudgets: () -> Unit) {
     if (insights.spent == 0L) {
         item {
             Text(
@@ -108,15 +113,15 @@ private fun LazyListScope.figures(insights: Insights) {
                 color = CauriTheme.palette.muted,
             )
         }
-        return
+    } else {
+        item { CashShareCard(insights = insights) }
     }
-    item { CashShareCard(insights = insights) }
-    if (insights.categories.isNotEmpty()) item { CategoriesCard(categories = insights.categories) }
-    insights.overrun?.let { overrun -> item { OverrunCard(overrun = overrun) } }
+    budgets?.let { item { BudgetsCard(overview = it, onManage = onManageBudgets) } }
+    budgets?.overrun?.let { overrun -> item { OverrunCard(overrun = overrun) } }
     insights.habit?.let { habit -> item { HabitCard(habit = habit) } }
 }
 
-// « Transport déjà dépassé de 3 500 F », or that it will be, and where the month will end at this pace.
+// « Budget Déplacements dépassé de 3 500 F », or that it will be, and where its period will end at this pace.
 @Composable
 private fun OverrunCard(overrun: BudgetOverrun) {
     val palette = CauriTheme.palette
@@ -129,7 +134,14 @@ private fun OverrunCard(overrun: BudgetOverrun) {
         } else {
             stringResource(R.string.insights_overrun_coming, overrun.name)
         },
-        text = stringResource(R.string.insights_overrun_projection, formatFcfa(overrun.projected)),
+        text = stringResource(
+            if (overrun.period == BudgetPeriod.MONTH) {
+                R.string.insights_overrun_projection
+            } else {
+                R.string.insights_overrun_projection_week
+            },
+            formatFcfa(overrun.projected),
+        ),
     )
 }
 

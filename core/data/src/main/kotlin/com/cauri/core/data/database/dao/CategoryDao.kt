@@ -120,8 +120,8 @@ internal interface CategoryDao {
     @Query("UPDATE goals SET categoryId = :into WHERE categoryId = :from")
     suspend fun moveGoals(from: Long, into: Long)
 
-    @Query("DELETE FROM budgets WHERE categoryId = :id")
-    suspend fun deleteBudget(id: Long)
+    @Query("DELETE FROM budget_categories WHERE categoryId = :id")
+    suspend fun leaveBudget(id: Long)
 
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun delete(id: Long)
@@ -129,7 +129,7 @@ internal interface CategoryDao {
     /**
      * Moves everything of the category [from] into [into], all or none, then deletes it: its transactions and
      * proposals, its habits, places, fixed costs and envelopes, and its sub-categories, which go under [intoTop], the
-     * top-level category of [into]; its budget goes, [into] keeping its own.
+     * top-level category of [into]; it leaves its budget, [into] keeping its own.
      */
     @Transaction
     suspend fun merge(from: Long, into: Long, intoTop: Long) {
@@ -141,7 +141,7 @@ internal interface CategoryDao {
         movePlaces(from, into)
         moveFixedCosts(from, into)
         moveGoals(from, into)
-        deleteBudget(from)
+        leaveBudget(from)
         delete(from)
     }
 }

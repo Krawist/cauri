@@ -5,6 +5,7 @@ import com.cauri.core.capture.health.CaptureHealth
 import com.cauri.core.capture.reminder.EditFromNotification
 import com.cauri.core.capture.reminder.EveningSummary
 import com.cauri.feature.cash.reminder.CountReminders
+import com.cauri.feature.insights.budgets.alert.BudgetAlerts
 import com.cauri.feature.places.discovery.PlaceDiscovery
 import com.cauri.widget.QuickEntryLaunch
 
@@ -21,6 +22,9 @@ internal sealed interface NotificationTarget {
 
     /** The evening summary: « Ce soir ». */
     data object EveningSummaryScreen : NotificationTarget
+
+    /** A budget reaching 80 %: « Budgets ». */
+    data object Budgets : NotificationTarget
 
     /**
      * « Autre » in the notification of a payment: the edit sheet of its card.
@@ -39,6 +43,7 @@ internal sealed interface NotificationTarget {
             CaptureHealth.ACTION_OPEN_SETTINGS -> Settings
             PlaceDiscovery.ACTION_ADD_SUGGESTED_PLACE -> SuggestedPlace
             EveningSummary.ACTION_OPEN_SUMMARY -> EveningSummaryScreen
+            BudgetAlerts.ACTION_OPEN_BUDGETS -> Budgets
             EditFromNotification.ACTION_EDIT_TRANSACTION ->
                 intent.getLongExtra(EditFromNotification.EXTRA_TRANSACTION, 0).takeIf { it > 0 }?.let(::EditTransaction)
             QuickEntryLaunch.ACTION_QUICK_ENTRY -> QuickEntry

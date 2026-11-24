@@ -8,6 +8,7 @@ import com.cauri.core.data.database.entity.TransactionStatus
 import com.cauri.core.data.database.entity.TransactionType
 import com.cauri.core.data.database.inMemoryDatabase
 import com.cauri.core.data.model.Budget
+import com.cauri.core.data.model.BudgetPeriod
 import com.cauri.core.data.model.BudgetSuggestion
 import com.cauri.core.data.model.CategoryNature
 import com.cauri.core.data.model.NewCategory
@@ -17,6 +18,7 @@ import com.cauri.core.data.service.CategoryStyleServiceImpl
 import com.cauri.core.data.service.CategorySuggestionServiceImpl
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -86,7 +88,10 @@ internal class BudgetRepositoryImplTest {
                 database.transactionDao().insert(expense(foodId, daysAgo = it))
                 database.transactionDao().insert(expense(transportId, daysAgo = it))
             }
-            repository.setBudget(categoryId = foodId, amount = 5_000, suggested = 3_000)
+            repository.save(
+                Budget(name = "Vie courante", amount = 5_000, categoryIds = listOf(foodId)),
+                suggested = 3_000,
+            )
 
             // when
             repository.ignore(transportId)
@@ -97,9 +102,9 @@ internal class BudgetRepositoryImplTest {
     }
 
     @Nested
-    inner class Budgets {
+    inner class Suggest {
         @Test
-        fun `should give the budgets that hold, the ignored ones left out`() = runTest {
+        fun `should suggest for a budget what its categories cost, brought to its period`() = runTest {
             // given
             val (foodId, transportId) = categories.createCategories(
                 listOf(
@@ -107,14 +112,109 @@ internal class BudgetRepositoryImplTest {
                     NewCategory(name = "Transport", nature = CategoryNature.EXPENSE),
                 ),
             )
-            repository.setBudget(categoryId = foodId, amount = 55_000, suggested = 52_000)
+            listOf(40L, 20L, 5L).forEach {
+                database.transactionDao().insert(expense(foodId, daysAgo = it))
+                database.transactionDao().insert(expense(transportId, daysAgo = it))
+            }
 
             // when
-            repository.ignore(transportId)
+            val suggested = repository.suggest(categoryIds = setOf(foodId, transportId), period = BudgetPeriod.MONTH)
 
             // then
-            repository.budgets.first() shouldContainExactly
-                listOf(Budget(categoryId = foodId, categoryName = "Alimentation", amount = 55_000))
+            suggested shouldBe 5_000
+        }
+    }
+
+    @Nested
+    inner class Save {
+        @Test
+        fun `should take a category from the budget it was in`() = runTest {
+            // given
+            val (foodId, phoneId) = categories.createCategories(
+                listOf(
+                    NewCategory(name = "Alimentation", nature = CategoryNature.EXPENSE),
+                    NewCategory(name = "Crédit", nature = CategoryNature.EXPENSE),
+                ),
+            )
+            val first = repository.save(
+                Budget(name = "Vie courante", amount = 90_000, categoryIds = listOf(foodId, phoneId)),
+                suggested = null,
+            )
+
+            // when
+            repository.save(Budget(name = "Téléphone", amount = 5_000, categoryIds = listOf(phoneId)), suggested = null)
+
+            // then
+            repository.budgets.first().map { it.name to it.categoryIds } shouldContainExactly listOf(
+                "Vie courante" to listOf(foodId),
+                "Téléphone" to listOf(phoneId),
+            )
+            repository.budgets.first().first().id shouldBe first
+        }
+
+        @Test
+        fun `should start the carry-over when it is turned on`() = runTest {
+            // given
+            val (foodId) = categories.createCategories(
+                listOf(NewCategory(name = "Alimentation", nature = CategoryNature.EXPENSE)),
+            )
+            val id = repository.save(
+                Budget(name = "Vie courante", amount = 90_000, categoryIds = listOf(foodId)),
+                suggested = null,
+            )
+
+            // when
+            repository.save(
+                Budget(id = id, name = "Vie courante", amount = 90_000, categoryIds = listOf(foodId), carryOver = true),
+                suggested = null,
+            )
+
+            // then
+            repository.budgets.first().single().carryOverSince shouldBe CLOCK.instant()
+        }
+    }
+
+    @Nested
+    inner class Delete {
+        @Test
+        fun `should put the categories of a budget deleted back outside any budget`() = runTest {
+            // given
+            val (foodId) = categories.createCategories(
+                listOf(NewCategory(name = "Alimentation", nature = CategoryNature.EXPENSE)),
+            )
+            listOf(40L, 20L, 5L).forEach { database.transactionDao().insert(expense(foodId, daysAgo = it)) }
+            val id = repository.save(
+                Budget(name = "Vie courante", amount = 90_000, categoryIds = listOf(foodId)),
+                suggested = null,
+            )
+
+            // when
+            repository.delete(id)
+
+            // then
+            repository.budgets.first().shouldBeEmpty()
+            repository.suggestions().map { it.categoryId } shouldContainExactly listOf(foodId)
+        }
+    }
+
+    @Nested
+    inner class Overview {
+        @Test
+        fun `should follow what a budget spent in its period`() = runTest {
+            // given
+            val (foodId) = categories.createCategories(
+                listOf(NewCategory(name = "Alimentation", nature = CategoryNature.EXPENSE)),
+            )
+            repository.save(
+                Budget(name = "Vie courante", amount = 90_000, categoryIds = listOf(foodId)),
+                suggested = null,
+            )
+
+            // when
+            database.transactionDao().insert(expense(foodId, daysAgo = 1))
+
+            // then
+            repository.overview.first().budgets.single().spent shouldBe 1_000
         }
     }
 

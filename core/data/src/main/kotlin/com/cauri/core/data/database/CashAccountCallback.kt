@@ -29,4 +29,4 @@ internal const val KEEP_CASH_ACCOUNT =
 
 /** Builds the database with the Cash account. Production and tests both go through it. */
 internal fun RoomDatabase.Builder<CauriDatabase>.buildCauriDatabase(): CauriDatabase =
-    addCallback(CashAccountCallback).addMigrations(ProviderOfCashMigration).build()
+    addCallback(CashAccountCallback).addMigrations(ProviderOfCashMigration, BudgetsMigration).build()

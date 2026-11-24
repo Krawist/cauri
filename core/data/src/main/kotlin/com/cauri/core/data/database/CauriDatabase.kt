@@ -28,6 +28,7 @@ import com.cauri.core.data.database.dao.VisitDao
 import com.cauri.core.data.database.entity.AccountBalanceEntity
 import com.cauri.core.data.database.entity.AccountEntity
 import com.cauri.core.data.database.entity.BanditModelEntity
+import com.cauri.core.data.database.entity.BudgetCategoryEntity
 import com.cauri.core.data.database.entity.BudgetEntity
 import com.cauri.core.data.database.entity.CashCountEntity
 import com.cauri.core.data.database.entity.CategoryEntity
@@ -36,6 +37,7 @@ import com.cauri.core.data.database.entity.FixedCostEntity
 import com.cauri.core.data.database.entity.GoalContributionEntity
 import com.cauri.core.data.database.entity.GoalEntity
 import com.cauri.core.data.database.entity.HabitEntity
+import com.cauri.core.data.database.entity.IgnoredBudgetSuggestionEntity
 import com.cauri.core.data.database.entity.IncomeSplitEntity
 import com.cauri.core.data.database.entity.PlaceEntity
 import com.cauri.core.data.database.entity.PlaceSuggestionEntity
@@ -67,12 +69,14 @@ import com.cauri.core.data.database.entity.VisitEntity
         PlaceSuggestionEntity::class,
         BanditModelEntity::class,
         BudgetEntity::class,
+        BudgetCategoryEntity::class,
+        IgnoredBudgetSuggestionEntity::class,
         FixedCostEntity::class,
         IncomeSplitEntity::class,
         GoalEntity::class,
         GoalContributionEntity::class,
     ],
-    version = 25,
+    version = 26,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),

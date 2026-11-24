@@ -11,13 +11,9 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
 /** Default implementation for [InsightsRepository]. */
-// Injected: the transactions, the categories, the budgets, the habits, the figures and the clock.
-@Suppress("LongParameterList")
 @Singleton
 internal class InsightsRepositoryImpl @Inject constructor(
     private val insightsDao: InsightsDao,
-    private val categories: CategoryRepository,
-    private val budgets: BudgetRepository,
     private val habits: HabitRepository,
     private val service: InsightsService,
     private val clock: Clock,
@@ -28,12 +24,8 @@ internal class InsightsRepositoryImpl @Inject constructor(
         val to = today.plusMonths(1).withDayOfMonth(1).atStartOfDay(clock.zone).toInstant()
         val habitList = habits.habits.first()
         val uses = insightsDao.getHabitUses(names = habitList.map { it.name }, since = clock.instant() - HABIT_WINDOW)
-        return service.insights(
-            expenses = insightsDao.getExpenses(from = from, to = to),
-            categories = categories.categories.first(),
-            budgets = budgets.budgets.first(),
-            today = today,
-        ).copy(habit = service.habitCost(habits = habitList, uses = uses))
+        return service.insights(expenses = insightsDao.getExpenses(from = from, to = to))
+            .copy(habit = service.habitCost(habits = habitList, uses = uses))
     }
 
     private companion object {

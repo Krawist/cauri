@@ -42,6 +42,9 @@ import androidx.compose.ui.graphics.Color
  * @property onMtn Text drawn on [mtn].
  * @property orange Orange's orange, behind the Orange Money mark of an account; the same in both themes.
  * @property onOrange Text drawn on [orange].
+ * @property violet Violet of a budget the user coloured so; the same in both themes.
+ * @property pink Pink of a budget the user coloured so; the same in both themes.
+ * @property blue Blue of a budget the user coloured so; the same in both themes.
  */
 @Immutable
 data class CauriPalette(
@@ -79,6 +82,9 @@ data class CauriPalette(
     val onMtn: Color,
     val orange: Color,
     val onOrange: Color,
+    val violet: Color,
+    val pink: Color,
+    val blue: Color,
 )
 
 internal val LightPalette = CauriPalette(
@@ -117,6 +123,9 @@ internal val LightPalette = CauriPalette(
     onMtn = Color(0xFF1A1A1A),
     orange = Color(0xFFFF7900),
     onOrange = Color(0xFFFFFFFF),
+    violet = Color(0xFF8B7FE0),
+    pink = Color(0xFFE0709A),
+    blue = Color(0xFF4F9BE0),
 )
 
 internal val DarkPalette = CauriPalette(
@@ -154,6 +163,9 @@ internal val DarkPalette = CauriPalette(
     onMtn = Color(0xFF1A1A1A),
     orange = Color(0xFFFF7900),
     onOrange = Color(0xFFFFFFFF),
+    violet = Color(0xFF8B7FE0),
+    pink = Color(0xFFE0709A),
+    blue = Color(0xFF4F9BE0),
 )
 
 internal val LocalCauriPalette = staticCompositionLocalOf { LightPalette }

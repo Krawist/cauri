@@ -52,8 +52,8 @@ internal class InsightsDaoTest {
 
             // then
             expenses shouldContainExactlyInAnyOrder listOf(
-                MonthExpense(categoryId = null, amount = 2_000, cash = true, unidentified = false),
-                MonthExpense(categoryId = null, amount = 4_100, cash = true, unidentified = true),
+                MonthExpense(amount = 2_000, cash = true, unidentified = false),
+                MonthExpense(amount = 4_100, cash = true, unidentified = true),
             )
         }
     }

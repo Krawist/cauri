@@ -10,6 +10,7 @@ import com.cauri.core.capture.reminder.ReminderLearning
 import com.cauri.core.capture.reminder.ReminderNotificationSweeper
 import io.github.krawist.design.glass.supportsGlassBlur
 import com.cauri.feature.cash.reminder.CountReminders
+import com.cauri.feature.insights.budgets.alert.BudgetAlertWatcher
 import com.cauri.feature.places.discovery.PlaceDiscovery
 import com.cauri.widget.CashWidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
@@ -31,6 +32,9 @@ internal class CauriApplication :
     @Inject
     lateinit var reminderNotifications: ReminderNotificationSweeper
 
+    @Inject
+    lateinit var budgetAlerts: BudgetAlertWatcher
+
     /** Whether glass surfaces blur, chosen once per process, never per frame or per screen. */
     val glassBlur: Boolean by lazy { supportsGlassBlur() }
 
@@ -48,5 +52,6 @@ internal class CauriApplication :
         ReminderLearning.schedule(this)
         cashWidget.start()
         reminderNotifications.start()
+        budgetAlerts.start()
     }
 }

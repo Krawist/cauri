@@ -6,7 +6,7 @@
     <string name="lock_text">Cauri est verrouillé. Déverrouille-le avec la sécurité de ton téléphone.</string>
     <string name="lock_unlock">Déverrouiller</string>
     <string name="tab_activity">Activité</string>
-    <string name="tab_goals">Objectifs</string>
+    <string name="tab_budgets">Budgets</string>
     <string name="tab_home">Accueil</string>
     <string name="tab_insights">Analyses</string>
     <string name="tile_label">Ajouter une dépense</string>

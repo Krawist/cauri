@@ -1,5 +1,6 @@
 package com.cauri.feature.insights
 
+import com.cauri.core.data.model.Budget
 import com.cauri.core.data.model.BudgetSuggestion
 import com.cauri.core.data.repository.FakeBudgetRepository
 import com.cauri.core.data.repository.FakeInsightsRepository
@@ -43,9 +44,25 @@ internal class InsightsViewModelTest {
             viewModel.onAccept(food())
 
             // then
-            budgets.set shouldContainExactly
-                listOf(FakeBudgetRepository.Set(categoryId = 1, amount = 52_000, suggested = 52_000))
+            budgets.saved shouldContainExactly listOf(
+                Budget(id = 1, name = "Alimentation", amount = 52_000, categoryIds = listOf(1)) to 52_000L,
+            )
             viewModel.uiState.value.suggestions shouldContainExactly listOf(transport())
+        }
+    }
+
+    @Nested
+    inner class Budgets {
+        @Test
+        fun `should follow where the budgets stand`() {
+            // given
+            val overview = budgets.overview.value.copy(budgeted = 163_000, remaining = 36_700)
+
+            // when
+            budgets.overview.value = overview
+
+            // then
+            viewModel.uiState.value.budgets shouldBe overview
         }
     }
 
@@ -72,8 +89,9 @@ internal class InsightsViewModelTest {
             viewModel.onAmount(55_000)
 
             // then
-            budgets.set shouldContainExactly
-                listOf(FakeBudgetRepository.Set(categoryId = 1, amount = 55_000, suggested = 52_000))
+            budgets.saved shouldContainExactly listOf(
+                Budget(id = 1, name = "Alimentation", amount = 55_000, categoryIds = listOf(1)) to 52_000L,
+            )
         }
     }
 
@@ -86,7 +104,7 @@ internal class InsightsViewModelTest {
 
             // then
             budgets.ignored shouldContainExactly listOf(2L)
-            budgets.set.shouldBeEmpty()
+            budgets.saved.shouldBeEmpty()
         }
     }
 
