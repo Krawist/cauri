@@ -59,6 +59,21 @@ internal class FoodExpenseServiceImplTest {
         }
 
         @Test
+        fun `should choose a category named after food when none has the food icon`() {
+            // given
+            val categories = listOf(
+                Category(id = 1, name = "Transport", nature = CategoryNature.EXPENSE, icon = CategoryIcon.TRANSPORT),
+                Category(id = 2, name = "Alimentation", nature = CategoryNature.EXPENSE),
+            )
+
+            // when
+            val food = service.foodCategory(categories)
+
+            // then
+            food?.id shouldBe 2
+        }
+
+        @Test
         fun `should choose none when no expense category has the food icon`() {
             // given
             val categories = listOf(
@@ -108,6 +123,30 @@ internal class FoodExpenseServiceImplTest {
                     mealId = "my-meal-id",
                 ),
             )
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = ["Alimentation", "Nourriture et repas", "Snacks"])
+        fun `should give an expense of a category named after food, without the food icon`(name: String) {
+            // given
+            val expense = ExpenseForTiop(
+                transactionId = 7,
+                amount = 2_500,
+                proposedAmount = null,
+                occurredAt = Instant.ofEpochSecond(1_000),
+                counterparty = "Chez Wou",
+                placeName = null,
+                categoryId = 1,
+                reference = null,
+                mealId = null,
+            )
+            val food = Category(id = 1, name = name, nature = CategoryNature.EXPENSE)
+
+            // when
+            val expenses = service.foodExpenses(expenses = listOf(expense), categories = listOf(food))
+
+            // then
+            expenses.map { it.transactionId } shouldContainExactly listOf(7L)
         }
 
         @Test

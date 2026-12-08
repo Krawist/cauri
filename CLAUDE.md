@@ -860,7 +860,7 @@ from the palette, and `screenBackdropShapes()` (the shapes of Cauri) stays in `:
   expense « à confirmer » (`TransactionOrigin.TIOP`) in the food category, Tiop's amount kept as the proposal, the same
   reference replacing it while it waits (`TiopLinkRepository`, `TiopLinkDao.savePending`). The provider gives the food
   expenses since a time and links a meal to one; the reference and the meal are kept in `tiop_links` (database v28).
-  `FoodExpenseService` (JVM tests): food is an expense category with the food icon or under one, `groceries` when the
+  `FoodExpenseService` (JVM tests): food is an expense category with the food icon or a name of food (« Alimentation »…) or under one, `groceries` when the
   merchant, the place or the category names a supermarket or a market, `restaurant` otherwise. Not checked on a phone.
 
 Update this section at the end of each ticket.
