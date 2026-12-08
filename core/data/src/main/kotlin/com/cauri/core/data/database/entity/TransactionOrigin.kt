@@ -16,4 +16,7 @@ internal enum class TransactionOrigin {
 
     /** Created when the user left a shop with nothing paid there: a cash expense to confirm, its amount to type. */
     VISIT,
+
+    /** Sent by the Tiop app when the user went to buy a dish: an expense to confirm, its amount Tiop's estimate. */
+    TIOP,
 }

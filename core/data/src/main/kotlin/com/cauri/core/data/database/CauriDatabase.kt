@@ -21,6 +21,7 @@ import com.cauri.core.data.database.dao.IncomeSplitDao
 import com.cauri.core.data.database.dao.InsightsDao
 import com.cauri.core.data.database.dao.PlaceDao
 import com.cauri.core.data.database.dao.RawSignalDao
+import com.cauri.core.data.database.dao.TiopLinkDao
 import com.cauri.core.data.database.dao.TransactionDao
 import com.cauri.core.data.database.dao.TransactionMergeDao
 import com.cauri.core.data.database.dao.TransferLinkDao
@@ -43,6 +44,7 @@ import com.cauri.core.data.database.entity.PlaceEntity
 import com.cauri.core.data.database.entity.PlaceSuggestionEntity
 import com.cauri.core.data.database.entity.RawSignalEntity
 import com.cauri.core.data.database.entity.StopEntity
+import com.cauri.core.data.database.entity.TiopLinkEntity
 import com.cauri.core.data.database.entity.TransactionEntity
 import com.cauri.core.data.database.entity.TransactionMergeEntity
 import com.cauri.core.data.database.entity.TransferLinkEntity
@@ -75,8 +77,9 @@ import com.cauri.core.data.database.entity.VisitEntity
         IncomeSplitEntity::class,
         GoalEntity::class,
         GoalContributionEntity::class,
+        TiopLinkEntity::class,
     ],
-    version = 27,
+    version = 28,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -102,6 +105,7 @@ import com.cauri.core.data.database.entity.VisitEntity
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25),
         AutoMigration(from = 26, to = 27),
+        AutoMigration(from = 27, to = 28),
     ],
 )
 @TypeConverters(DatabaseConverters::class)
@@ -147,4 +151,6 @@ internal abstract class CauriDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
 
     abstract fun discoveryDao(): DiscoveryDao
+
+    abstract fun tiopLinkDao(): TiopLinkDao
 }

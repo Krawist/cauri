@@ -485,6 +485,18 @@ A help bubble appears the first time an element is shown (for example the swipes
 
 Size: M. Dependencies: CAU-27.
 
+### CAU-59 · Link Cauri and Tiop
+
+Tiop, the app that tells the user what to eat, runs on the same phone and is signed with the same key. The two apps talk to each other locally, with no server, as the contract of Tiop says (`docs/cauri-link.md` in the Tiop repository). Tiop sends an expense when the user goes to buy a dish (« J'y vais »), and reads the food expenses to ask what was eaten.
+
+- Each build of Cauri declares its own permission, `<applicationId>.permission.LINK` (`com.cauri.permission.LINK`, `com.cauri.debug.permission.LINK`), of level `signature`: only an app signed with the same key gets it, without asking. One name for both builds would not install, as they are signed with different keys. The receiver and the provider below require it.
+- The broadcast `com.cauri.action.ADD_PENDING_EXPENSE` saves a cash expense « à confirmer », in the food category, at the time it arrives: Tiop's amount, the place as merchant and the dish as note. The user confirms it or corrects its amount like any card. A second broadcast with the same reference replaces the first while it waits; once the user answered it, the answer wins.
+- The provider `<applicationId>.food` gives the food expenses since a time (`expenses?since=`), the oldest first, waiting or confirmed: the card of a visit only once answered, an expense without amount never. `expenses/<id>` with `meal_id` links a meal of Tiop to an expense; Cauri keeps it with the expense, as the reference Tiop sent.
+- The food category is the first expense category whose icon is the food one (chosen by the user, or found in its name: « Alimentation », « Restaurant », « Snack »…). A food expense is one of that kind of category, or of a sub-category of one.
+- A food expense is `groceries` when its merchant, its place or its category names a supermarket or a market (Carrefour, Casino, Mahima, Santa Lucia, Dovv, Niki, Spar, « Supermarché », « Marché », « Épicerie », « Courses »…), accents and case ignored; any other is `restaurant`.
+
+Size: M. Dependencies: CAU-27, CAU-56.
+
 ### CAU-50 · Add natural language entry
 
 On compatible phones, « taxi 1500, beignets 500 » creates two expenses. Without an available model, the field is hidden.

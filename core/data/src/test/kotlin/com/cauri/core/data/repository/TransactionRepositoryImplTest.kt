@@ -718,6 +718,52 @@ internal class TransactionRepositoryImplTest {
         }
 
         @Test
+        fun `should list an expense the Tiop app sent, without fee`() = runTest {
+            // given
+            database.transactionDao().insert(
+                TransactionEntity(
+                    accountId = CASH_ACCOUNT_ID,
+                    type = TransactionType.EXPENSE,
+                    status = TransactionStatus.DETECTED,
+                    origin = TransactionOrigin.TIOP,
+                    amount = 1_500,
+                    occurredAt = Instant.ofEpochSecond(1_000),
+                    categoryId = null,
+                    placeId = null,
+                    rawSignalId = null,
+                    transferGroup = null,
+                    counterparty = "my-counterparty",
+                    note = "my-note",
+                    foreignAmount = null,
+                    foreignCurrency = null,
+                    proposedAmount = 1_500,
+                ),
+            )
+
+            // when
+            val pending = repository.pending.first()
+
+            // then
+            pending.map { it.copy(transactionId = 0) } shouldContainExactly listOf(
+                PendingOperation(
+                    transactionId = 0,
+                    accountId = CASH_ACCOUNT_ID,
+                    type = PendingType.EXPENSE,
+                    amount = 1_500,
+                    fees = 0,
+                    foreignAmount = null,
+                    foreignCurrency = null,
+                    accountName = "Cash",
+                    accountKind = AccountKind.CASH,
+                    toAccountName = null,
+                    toAccountKind = null,
+                    counterparty = "my-counterparty",
+                    occurredAt = Instant.ofEpochSecond(1_000),
+                ),
+            )
+        }
+
+        @Test
         fun `should leave out what the user entered`() = runTest {
             // given
             repository.recordCashExpense(

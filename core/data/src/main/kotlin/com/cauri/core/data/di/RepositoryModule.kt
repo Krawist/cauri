@@ -40,6 +40,8 @@ import com.cauri.core.data.repository.ProposalRepository
 import com.cauri.core.data.repository.ProposalRepositoryImpl
 import com.cauri.core.data.repository.RawSignalRepository
 import com.cauri.core.data.repository.RawSignalRepositoryImpl
+import com.cauri.core.data.repository.TiopLinkRepository
+import com.cauri.core.data.repository.TiopLinkRepositoryImpl
 import com.cauri.core.data.repository.TransactionRepository
 import com.cauri.core.data.repository.TransactionRepositoryImpl
 import com.cauri.core.data.repository.TransferRepository
@@ -124,4 +126,7 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun bindVisitRepository(impl: VisitRepositoryImpl): VisitRepository
+
+    @Binds
+    abstract fun bindTiopLinkRepository(impl: TiopLinkRepositoryImpl): TiopLinkRepository
 }

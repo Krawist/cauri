@@ -28,6 +28,8 @@ import com.cauri.core.data.service.DuplicateService
 import com.cauri.core.data.service.DuplicateServiceImpl
 import com.cauri.core.data.service.FixedCostService
 import com.cauri.core.data.service.FixedCostServiceImpl
+import com.cauri.core.data.service.FoodExpenseService
+import com.cauri.core.data.service.FoodExpenseServiceImpl
 import com.cauri.core.data.service.GoalService
 import com.cauri.core.data.service.GoalServiceImpl
 import com.cauri.core.data.service.IncomeSplitService
@@ -119,4 +121,7 @@ internal abstract class ServiceModule {
 
     @Binds
     abstract fun bindProposalService(impl: ProposalServiceImpl): ProposalService
+
+    @Binds
+    abstract fun bindFoodExpenseService(impl: FoodExpenseServiceImpl): FoodExpenseService
 }

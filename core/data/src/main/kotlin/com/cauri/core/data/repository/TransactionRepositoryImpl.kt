@@ -66,14 +66,19 @@ internal class TransactionRepositoryImpl @Inject constructor(
         // A fee or the Cash side of a withdrawal has no signal of its own: it rides with the operation read. A fee is
         // on its account and at its time.
         val (transfers, others) = detected.partition { it.transferGroup != null }
+        // The card of a visit and an expense the Tiop app sent have no signal either, and are no fee.
         val fees = others.filter {
-            it.rawSignalId == null && it.type == TransactionType.EXPENSE && it.origin != TransactionOrigin.VISIT
+            it.rawSignalId == null &&
+                it.type == TransactionType.EXPENSE &&
+                it.origin != TransactionOrigin.VISIT &&
+                it.origin != TransactionOrigin.TIOP
         }
             .groupBy({ it.accountId to it.occurredAt }, { it.amount })
             .mapValues { (_, amounts) -> amounts.sum() }
         fun feesOf(vararg sides: TransactionEntity?) =
             sides.filterNotNull().sumOf { fees[it.accountId to it.occurredAt] ?: 0 }
-        val single = others.filter { it.rawSignalId != null }.map {
+        // An operation read in a message, or an expense the Tiop app sent.
+        val single = others.filter { it.rawSignalId != null || it.origin == TransactionOrigin.TIOP }.map {
             it.toPending(byId, to = null, fees = if (it.type == TransactionType.EXPENSE) feesOf(it) else 0)
                 .copy(readByModel = it.id in byModel)
         }

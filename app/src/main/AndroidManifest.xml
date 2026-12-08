@@ -9,6 +9,12 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- The local link with the Tiop app (CAU-59): only an app signed with this build's key gets it, without asking.
+         One name per build: Android refuses a second app declaring a permission another key declared. -->
+    <permission
+        android:name="${applicationId}.permission.LINK"
+        android:protectionLevel="signature" />
+
     <application
         android:name=".CauriApplication"
         android:allowBackup="false"
@@ -53,6 +59,23 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- The expense Tiop sends when the user goes to buy a dish (CAU-59). -->
+        <receiver
+            android:name=".link.TiopExpenseReceiver"
+            android:exported="true"
+            android:permission="${applicationId}.permission.LINK">
+            <intent-filter>
+                <action android:name="com.cauri.action.ADD_PENDING_EXPENSE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The food expenses Tiop reads, and the meals it links to them (CAU-59). -->
+        <provider
+            android:name=".link.FoodExpensesProvider"
+            android:authorities="${applicationId}.food"
+            android:exported="true"
+            android:permission="${applicationId}.permission.LINK" />
 
         <!-- WorkManager starts with CauriApplication's configuration, so that workers get their dependencies from Hilt. -->
         <provider

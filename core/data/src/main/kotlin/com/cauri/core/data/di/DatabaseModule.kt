@@ -46,6 +46,9 @@ internal object DatabaseModule {
     fun provideDiscoveryDao(database: CauriDatabase) = database.discoveryDao()
 
     @Provides
+    fun provideTiopLinkDao(database: CauriDatabase) = database.tiopLinkDao()
+
+    @Provides
     fun provideTransactionDao(database: CauriDatabase) = database.transactionDao()
 
     @Provides
